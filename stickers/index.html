@@ -530,7 +530,7 @@
       </div>
     </div>
     <div class="hero__art">
-      <img class="hero__sticker" src="media/dylan-loading.webp" alt="Анимированный стикер Dylan" width="512" height="512" decoding="async">
+      <img class="hero__sticker" src="media/picker/solncezaschitnye-ochki-pixel-gleam.webp" alt="Стикер «Солнцезащитные очки Pixel Gleam»" width="512" height="512" decoding="async">
     </div>
   </div>
 </header>
@@ -1076,8 +1076,10 @@
     });
 
     if (!excluded.length) return 'Стикеры: все виды';
-    if (chosen.length > excluded.length) return 'Стикеры: все виды, кроме: ' + excluded.join(', ');
-    return 'Стикеры (' + chosen.length + '): ' + chosen.join(', ');
+    if (chosen.length > excluded.length) {
+      return 'Стикеры: все виды, кроме:\n' + excluded.map(function (n) { return ' ' + n; }).join('\n');
+    }
+    return 'Стикеры:\n' + chosen.map(function (n) { return ' ' + n; }).join('\n');
   }
 
   function generateStickerOrder() {
