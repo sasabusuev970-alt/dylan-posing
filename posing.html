@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dylan.Posing — позинг и аватарки для Roblox</title>
+<meta name="description" content="Индивидуальный позинг и аватарки для Roblox. Парный, одиночный и групповой позинг, текстуры тел. Заказ от 100 ₽ или 100 R$, оплата в рублях или Robux.">
+<meta name="theme-color" content="#8b5cf6">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:site_name" content="Dylan.Posing">
+<meta property="og:title" content="Dylan.Posing — позинг и аватарки для Roblox">
+<meta property="og:description" content="Парный и одиночный позинг, текстуры тел. Заказ от 100 ₽ / 100 R$, оплата в рублях или Robux через Roblox Plus.">
+<meta property="og:image" content="og-cover.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="favicon-192.png" sizes="192x192">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;900&family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@500;600;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+
+<!-- ============ HEADER ============ -->
+<header class="topbar" id="topbar">
+  <div class="topbar__inner">
+    <a class="brand" href="index.html" aria-label="Dylan.Posing — на главную">
+      Dylan<span>.</span>Posing
+    </a>
+
+    <nav class="topbar__nav" aria-label="Основная навигация">
+      <a href="#portfolio">Работы</a>
+      <a href="#stages">Этапы</a>
+      <a href="#pricing">Цены</a>
+      <a href="#faq">FAQ</a>
+      <a class="topbar__nav-link" href="stickers/index.html">Стикеры</a>
+    </nav>
+
+    <div class="topbar__actions">
+      <a href="#order" class="btn btn--small btn--primary">Заказать</a>
+      <button type="button" class="burger" id="burger" aria-label="Открыть меню" aria-expanded="false" aria-controls="mobile-menu">
+        <span></span><span></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="mobile-menu" id="mobile-menu" aria-hidden="true">
+  <nav class="mobile-menu__nav" aria-label="Мобильная навигация">
+    <a href="#portfolio"><span>01</span>Работы</a>
+    <a href="#stages"><span>02</span>Этапы</a>
+    <a href="#textures"><span>03</span>Текстуры</a>
+    <a href="#pricing"><span>04</span>Цены</a>
+    <a href="#process"><span>05</span>Как заказать</a>
+    <a href="#faq"><span>06</span>FAQ</a>
+    <a href="stickers/index.html"><span>07</span>Стикеры</a>
+  </nav>
+  <a href="#order" class="btn btn--primary mobile-menu__cta">Рассчитать заказ</a>
+  <a class="mobile-menu__social" href="https://www.tiktok.com/@dylan_993l" target="_blank" rel="noopener">TikTok · @dylan_993l</a>
+</div>
+
+<main>
+  <!-- ============ HERO ============ -->
+  <section class="hero" id="top">
+    <div class="hero__bg" aria-hidden="true">
+      <img src="hero-bg.jpg" alt="" fetchpriority="high">
+    </div>
+    <div class="hero__veil" aria-hidden="true"></div>
+
+    <div class="container hero__inner">
+      <div class="hero__copy">
+        <p class="eyebrow"><span class="eyebrow__pulse"></span>Позинг-студия · Roblox</p>
+
+        <h1 class="hero__title">Dylan<span class="dot">.</span>Posing</h1>
+
+        <p class="hero__lead">
+          Индивидуальный позинг и аватарки для Roblox.
+          От настройки персонажа и света до финального кадра,
+          который хочется поставить на аватарку.
+        </p>
+
+        <div class="hero__actions">
+          <a href="#portfolio" class="btn btn--primary">
+            Смотреть работы
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+          <a href="#order" class="btn btn--ghost">Рассчитать заказ</a>
+        </div>
+
+        <dl class="hero__stats">
+          <div><dt>от 100 ₽</dt><dd>стоимость работы</dd></div>
+          <div><dt>1–6</dt><dd>человек в кадре</dd></div>
+          <div><dt>≈ 7 дней</dt><dd>срок выполнения</dd></div>
+          <div><dt>50 / 50</dt><dd>оплата в два этапа</dd></div>
+        </dl>
+      </div>
+
+      <div class="hero__visual" aria-hidden="true">
+        <div class="hero__halo"></div>
+        <figure class="hero-card hero-card--main">
+          <img src="portfolio/sm/4.jpg" alt="">
+          <figcaption>Пара · 110 ₽</figcaption>
+        </figure>
+        <figure class="hero-card hero-card--top">
+          <img src="portfolio/sm/6.jpg" alt="">
+          <figcaption>Соло · 100 ₽</figcaption>
+        </figure>
+        <figure class="hero-card hero-card--bottom">
+          <img src="portfolio/sm/10.jpg" alt="">
+          <figcaption>Металл</figcaption>
+        </figure>
+      </div>
+    </div>
+
+    <a href="#portfolio" class="hero__scroll" aria-label="Листать вниз">
+      <span></span>Листайте
+    </a>
+  </section>
+
+  <!-- ============ TICKER ============ -->
+  <div class="ticker" aria-hidden="true">
+    <div class="ticker__track">
+      <span>Позинг</span><i>✦</i><span>Аватарки</span><i>✦</i><span>Металл</span><i>✦</i><span>Неметалл</span><i>✦</i><span>Парные работы</span><i>✦</i><span>Roblox</span><i>✦</i>
+      <span>Позинг</span><i>✦</i><span>Аватарки</span><i>✦</i><span>Металл</span><i>✦</i><span>Неметалл</span><i>✦</i><span>Парные работы</span><i>✦</i><span>Roblox</span><i>✦</i>
+    </div>
+  </div>
+
+  <!-- ============ PORTFOLIO ============ -->
+  <section class="section" id="portfolio">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="section-kicker">01 — Портфолио</p>
+          <h2>Работы, которые<br>говорят сами</h2>
+        </div>
+        <p class="section-intro">
+          Несколько последних работ. Нажмите на кадр, чтобы рассмотреть его крупнее.
+        </p>
+      </div>
+
+      <div class="portfolio-bar">
+        <div class="filters" id="portfolio-filter" role="tablist" aria-label="Фильтр работ">
+          <button type="button" class="filter is-active" data-filter="all" role="tab" aria-selected="true">Все</button>
+          <button type="button" class="filter" data-filter="single" role="tab" aria-selected="false">Одиночные</button>
+          <button type="button" class="filter" data-filter="pair" role="tab" aria-selected="false">Парные</button>
+        </div>
+        <span class="portfolio-count" id="portfolio-count">10 работ</span>
+      </div>
+
+      <div class="works" id="works" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- ============ STAGES ============ -->
+  <section class="section section--soft" id="stages">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="section-kicker">02 — Процесс</p>
+          <h2>От аватара<br>до кадра</h2>
+        </div>
+        <p class="section-intro">
+          Как из обычного персонажа получается готовый позинг: четыре этапа,
+          которые видно на одном примере.
+        </p>
+      </div>
+
+      <div class="stages" id="stages-player">
+        <div class="stage-view">
+          <button type="button" class="stage-view__frame" id="stage-open" aria-label="Открыть этап крупнее">
+            <img src="stages/1.jpg" alt="Этап 1: настройка персонажа" id="stage-image" draggable="false">
+            <span class="stage-view__num" id="stage-num">01</span>
+            <span class="stage-view__zoom" aria-hidden="true">
+              <svg viewBox="0 0 20 20"><circle cx="9" cy="9" r="5.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M13 13l4 4M9 6.5v5M6.5 9h5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            </span>
+          </button>
+          <div class="stage-view__bar">
+            <p id="stage-caption">Настройка персонажа</p>
+            <div class="stage-progress" aria-hidden="true"><span id="stage-progress"></span></div>
+          </div>
+        </div>
+
+        <div class="stage-list" id="stage-list">
+          <button type="button" class="stage-item is-active" data-index="0">
+            <span class="stage-item__num">01</span>
+            <span class="stage-item__body">
+              <strong>Настройка персонажа</strong>
+              <small>Собираю аватар: одежда, пропорции, детали.</small>
+            </span>
+          </button>
+          <button type="button" class="stage-item" data-index="1">
+            <span class="stage-item__num">02</span>
+            <span class="stage-item__body">
+              <strong>Настройка позы</strong>
+              <small>Подбираю ракурс и положение тела.</small>
+            </span>
+          </button>
+          <button type="button" class="stage-item" data-index="2">
+            <span class="stage-item__num">03</span>
+            <span class="stage-item__body">
+              <strong>Освещение и материал</strong>
+              <small>Свет и текстура тела: металл или матовое покрытие.</small>
+            </span>
+          </button>
+          <button type="button" class="stage-item" data-index="3">
+            <span class="stage-item__num">04</span>
+            <span class="stage-item__body">
+              <strong>Итог</strong>
+              <small>Финальный рендер и обработка кадра.</small>
+            </span>
+          </button>
+
+          <div class="stage-list__controls">
+            <button type="button" class="round-btn" id="stage-prev" aria-label="Предыдущий этап">‹</button>
+            <span class="stage-list__hint">Листайте этапы</span>
+            <button type="button" class="round-btn" id="stage-next" aria-label="Следующий этап">›</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ TEXTURES ============ -->
+  <section class="section" id="textures">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="section-kicker">03 — Текстуры</p>
+          <h2>Металл<br>или матовое</h2>
+        </div>
+        <p class="section-intro">
+          Разница между металлическим и неметаллическим телом.
+          Потяните ползунок, чтобы сравнить.
+        </p>
+      </div>
+
+      <div class="texture" id="texture">
+        <div class="texture__stage" id="texture-stage" style="--pos: 50%">
+          <img class="texture__img" src="notmetal.png" alt="Неметаллическое тело" draggable="false">
+          <img class="texture__img texture__img--over" src="metal.png" alt="Металлическое тело" draggable="false">
+          <span class="texture__line" aria-hidden="true"><span class="texture__knob">↔</span></span>
+          <span class="texture__tag texture__tag--left">Металл</span>
+          <span class="texture__tag texture__tag--right">Неметалл</span>
+          <input type="range" min="0" max="100" value="50" step="1" class="texture__range" id="texture-range" aria-label="Сравнение металлического и неметаллического тела">
+        </div>
+
+        <div class="texture__meta">
+          <p id="texture-caption">Блестящая поверхность, отражает свет и окружение.</p>
+          <div class="texture__buttons" role="group" aria-label="Показать текстуру">
+            <button type="button" class="texture-btn" data-pos="100">Металлическое</button>
+            <button type="button" class="texture-btn" data-pos="0">Неметаллическое</button>
+          </div>
+        </div>      </div>
+    </div>
+  </section>
+
+  <!-- ============ PRICING ============ -->
+  <section class="section section--soft" id="pricing">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="section-kicker">04 — Цены</p>
+          <h2>Простые<br>цены</h2>
+        </div>
+        <p class="section-intro">
+          Выберите формат под свои аватары. Цена в рублях равна цене в Robux.
+        </p>
+      </div>
+
+      <div class="pricing">
+        <article class="price-card">
+          <div class="price-card__top">
+            <span class="price-card__tag">Соло</span>
+            <h3>Одиночный позинг</h3>
+            <div class="price-card__price">100 <small>₽</small></div>
+            <p class="price-card__sub">= 100 R$</p>
+          </div>
+          <ul>
+            <li>1 готовое фото</li>
+            <li>Настройка позы, фона и света</li>
+            <li>Финальный кадр в хорошем качестве</li>
+          </ul>
+          <a href="#order" class="price-card__link">Заказать <span>→</span></a>
+        </article>
+
+        <article class="price-card price-card--featured">
+          <span class="price-card__badge">Чаще выбирают</span>
+          <div class="price-card__top">
+            <span class="price-card__tag">Пара</span>
+            <h3>Парный позинг</h3>
+            <div class="price-card__price">110 <small>₽</small></div>
+            <p class="price-card__sub">= 110 R$</p>
+          </div>
+          <ul>
+            <li>1 общее фото</li>
+            <li>Отдельные аватарки для обоих</li>
+            <li>Настройка позы, фона и света</li>
+          </ul>
+          <a href="#order" class="price-card__link">Заказать <span>→</span></a>
+        </article>
+
+        <article class="price-card">
+          <div class="price-card__top">
+            <span class="price-card__tag">Группа</span>
+            <h3>Несколько человек</h3>
+            <div class="price-card__price">от 120 <small>₽</small></div>
+            <p class="price-card__sub">цена зависит от количества и сложности</p>
+          </div>
+          <ul>
+            <li>1 общее фото со всеми игроками</li>
+            <li>До 6 человек в форме заказа</li>
+            <li>Больше — обсудим отдельно</li>
+          </ul>
+          <a href="#order" class="price-card__link">Рассчитать <span>→</span></a>
+        </article>
+      </div>
+
+      <p class="pay-note">
+        Оплата в рублях или Robux. Robux — прямым переводом через Roblox Plus;
+        подписка нужна только отправителю. Курс: 1 ₽ = 1 R$.
+      </p>
+    </div>
+  </section>
+
+  <!-- ============ ADD-ONS ============ -->
+  <section class="section" id="addons">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="section-kicker">05 — Дополнения</p>
+          <h2>Что влияет<br>на цену</h2>
+        </div>
+        <p class="section-intro">
+          Дополнительные сборы и сроки выполнения крупных заказов.
+        </p>
+      </div>
+
+      <div class="addons">
+        <div class="addon">
+          <span class="addon__num">+10 ₽</span>
+          <p>За каждого дополнительного человека. Или +10 R$.</p>
+        </div>
+        <div class="addon">
+          <span class="addon__num">+5 ₽</span>
+          <p>За предмет или реквизит в руках. Или +5 R$.</p>
+        </div>
+        <div class="addon">
+          <span class="addon__num">×2</span>
+          <p>Максимум на человека — по одному предмету в каждую руку.</p>
+        </div>
+        <div class="addon">
+          <span class="addon__num">≈ 7</span>
+          <p>Дней — срок выполнения заказа.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PROCESS ============ -->
+  <section class="section section--soft" id="process">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="section-kicker">06 — Как проходит заказ</p>
+          <h2>Четыре шага<br>до результата</h2>
+        </div>
+        <p class="section-intro">
+          От заявки до готовой работы. Всё согласуем до старта.
+        </p>
+      </div>
+
+      <ol class="timeline">
+        <li class="timeline__item">
+          <span class="timeline__num">01</span>
+          <div>
+            <h3>Заявка</h3>
+            <p>Заполняете форму ниже, копируете готовый текст и отправляете мне в
+              <a href="https://www.tiktok.com/@dylan_993l" target="_blank" rel="noopener">TikTok</a>.</p>
+          </div>
+        </li>
+        <li class="timeline__item">
+          <span class="timeline__num">02</span>
+          <div>
+            <h3>Детали и предоплата</h3>
+            <p>Согласуем позу, фон и предметы. Вносите предоплату 50% — в рублях или Robux
+              (перевод через Roblox Plus).</p>
+          </div>
+        </li>
+        <li class="timeline__item">
+          <span class="timeline__num">03</span>
+          <div>
+            <h3>Скетч и правки</h3>
+            <p>Присылаю позинг в низком качестве. На этом этапе мелкие правки — бесплатно.</p>
+          </div>
+        </li>
+        <li class="timeline__item">
+          <span class="timeline__num">04</span>
+          <div>
+            <h3>Готовая работа</h3>
+            <p>После остатка 50% получаете готовый позинг в хорошем качестве.</p>
+          </div>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ============ POLICY ============ -->
+  <section class="section" id="policy">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="section-kicker">07 — Правила</p>
+          <h2>Оплата<br>и условия</h2>
+        </div>
+        <p class="section-intro">Пожалуйста, ознакомьтесь с условиями перед заказом.</p>
+      </div>
+
+      <div class="policy">
+        <article class="policy__item">
+          <span class="policy__index">01</span>
+          <h3>Оплата 50/50</h3>
+          <p>Сначала вы вносите предоплату 50% от стоимости. Оставшиеся 50% — после того,
+            как я пришлю вам скетч/позинг в низком качестве. Оплата в рублях или Robux.</p>
+        </article>
+        <article class="policy__item">
+          <span class="policy__index">02</span>
+          <h3>Без возврата</h3>
+          <p>Предоплата не возвращается, если вы решите отменить заказ после того,
+            как я начал работу.</p>
+        </article>
+        <article class="policy__item">
+          <span class="policy__index">03</span>
+          <h3>Право на портфолио</h3>
+          <p>Автор оставляет за собой право публиковать готовую работу в своём портфолио
+            на сайте и в TikTok.</p>
+        </article>
+        <article class="policy__item">
+          <span class="policy__index">04</span>
+          <h3>Правки</h3>
+          <p>Мелкие правки на этапе скетча — бесплатно. После финализации работы
+            правки могут быть платными.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FAQ ============ -->
+  <section class="section section--soft" id="faq">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="section-kicker">08 — FAQ</p>
+          <h2>Частые<br>вопросы</h2>
+        </div>
+        <p class="section-intro">Коротко о том, что чаще всего спрашивают перед заказом.</p>
+      </div>
+
+      <div class="faq">
+        <details class="faq__item">
+          <summary>Сколько стоит работа?<span></span></summary>
+          <p>Одиночный позинг — 100 руб. (100 R$), парный — 110 руб. (110 R$). Каждый следующий
+            человек +10 руб. (+10 R$), предмет в руках +5 руб. (+5 R$). Оплата в рублях или Robux.</p>
+        </details>
+        <details class="faq__item">
+          <summary>Как проходит оплата?<span></span></summary>
+          <p>Оплата 50/50: сначала предоплата 50%, остаток — после того, как я пришлю скетч
+            в низком качестве. Можно в рублях или Robux.</p>
+        </details>
+        <details class="faq__item">
+          <summary>Можно оплатить робуксами?<span></span></summary>
+          <p>Да. Robux переводится напрямую через Roblox Plus — по нику, без геймпассов. Подписка
+            Roblox Plus нужна только отправителю, получателю подойдёт любой аккаунт. Курс: 1 ₽ = 1 R$.</p>
+        </details>
+        <details class="faq__item">
+          <summary>Сколько ждать готовую работу?<span></span></summary>
+          <p>Около недели. Точный срок зависит от сложности: если людей или предметов много,
+            я скажу его заранее.</p>
+        </details>
+        <details class="faq__item">
+          <summary>Сколько человек можно заказать?<span></span></summary>
+          <p>В форме можно выбрать от 1 до 6 человек. Если нужно больше — напишите мне,
+            обсудим отдельно.</p>
+        </details>
+        <details class="faq__item">
+          <summary>Можно добавить предметы в руки?<span></span></summary>
+          <p>Да, до 2 предметов на человека — по одному в каждую руку. Каждый предмет +5 руб.
+            или +5 R$. Предметы я беру из Toolbox в Roblox Studio: если нужного там нет —
+            предложу другой или найду похожий.</p>
+        </details>
+        <details class="faq__item">
+          <summary>Какие правки бесплатные?<span></span></summary>
+          <p>Мелкие правки на этапе скетча — бесплатно. После финализации работы правки могут
+            быть платными.</p>
+        </details>
+        <details class="faq__item">
+          <summary>Что нужно прислать для заказа?<span></span></summary>
+          <p>Ник или ссылку на профиль Roblox, описание персонажей, позу, фон и предметы.
+            Референсы приветствуются — так результат будет ближе к тому, что вы представляете.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ORDER ============ -->
+  <section class="section section--order" id="order">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="section-kicker">09 — Заказ</p>
+          <h2>Соберите<br>свой заказ</h2>
+        </div>
+        <p class="section-intro">
+          Заполните форму — стоимость посчитается сразу. В конце скопируйте готовый текст
+          и отправьте его мне в TikTok.
+        </p>
+      </div>
+
+      <div class="order">
+        <form class="order-form" id="order-form" novalidate>
+          <div class="field">
+            <label for="nickname">Ваш ник / ссылка на профиль Roblox</label>
+            <input type="text" id="nickname" placeholder="Dylan / roblox.com/users/12345" autocomplete="off">
+          </div>
+
+          <div class="field">
+            <span class="field__label">Валюта</span>
+            <div class="segmented" role="radiogroup" aria-label="Валюта">
+              <label><input type="radio" name="currency" value="rub" checked><span>₽ Рубли</span></label>
+              <label><input type="radio" name="currency" value="robux"><span>R$ Robux</span></label>
+            </div>
+            <p class="hint">Robux — прямым переводом через Roblox Plus. Курс: 1 ₽ = 1 R$.</p>
+          </div>
+
+          <div class="field">
+            <div class="field__row">
+              <span class="field__label" id="people-label">Количество человек</span>
+              <output class="field__value" id="people-output" for="people_count">1</output>
+            </div>
+            <input type="range" id="people_count" min="1" max="6" step="1" value="1" aria-labelledby="people-label">
+            <div class="range-ticks" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span></div>
+            <p class="hint" id="people-hint">Соло — 100 ₽ · Пара — 110 ₽ · далее +10 ₽ за человека.</p>
+          </div>
+
+          <div class="field">
+            <span class="field__label">Какое тело?</span>
+            <div class="segmented" role="radiogroup" aria-label="Тип тела">
+              <label><input type="radio" name="body_type" value="metallic"><span>Металлическое</span></label>
+              <label><input type="radio" name="body_type" value="nonmetal" checked><span>Неметаллическое</span></label>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="bg_desc">Опишите идею фона</label>
+            <textarea id="bg_desc" rows="3" placeholder="Тёмный лес со светящимися цветами..."></textarea>
+            <div class="quick">
+              <button type="button" class="chip" data-target="bg_desc" data-fill="На ваше усмотрение">На ваше усмотрение</button>
+              <button type="button" class="chip chip--ref" data-target="bg_desc">Ссылка на референс</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="pose_desc">Опишите идею позы</label>
+            <textarea id="pose_desc" rows="3" placeholder="Держатся за руки и смотрят на луну..."></textarea>
+            <div class="quick">
+              <button type="button" class="chip" data-target="pose_desc" data-fill="На ваше усмотрение">На ваше усмотрение</button>
+              <button type="button" class="chip chip--ref" data-target="pose_desc">Ссылка на референс</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="field__row">
+              <label for="props_count">Сколько предметов в руках?</label>
+              <output class="field__value" id="props-output" for="props_count">0</output>
+            </div>
+            <select id="props_count">
+              <option value="0">Нет (0 ₽)</option>
+            </select>
+            <p class="hint" id="props-hint">Максимум 2 предмета на человека — по одному в каждую руку.</p>
+          </div>
+
+          <div class="field" id="props-group" hidden>
+            <label for="props">Что это за предметы?</label>
+            <input type="text" id="props" placeholder="Меч, роза..." autocomplete="off">
+            <div class="quick">
+              <button type="button" class="chip" data-target="props" data-fill="На ваше усмотрение">На ваше усмотрение</button>
+              <button type="button" class="chip chip--ref" data-target="props">Ссылка на референс</button>
+            </div>
+            <p class="hint">Предметы в руках я беру из Toolbox в Roblox Studio. Если такого предмета
+              там нет — предложу другой или попробую найти похожий.</p>
+          </div>
+
+          <div class="field">
+            <label for="wishes">Дополнительные пожелания</label>
+            <textarea id="wishes" rows="3" placeholder="Добавьте светящиеся эффекты..."></textarea>
+            <div class="quick">
+              <button type="button" class="chip" data-target="wishes" data-fill="На ваше усмотрение">На ваше усмотрение</button>
+              <button type="button" class="chip chip--ref" data-target="wishes">Ссылка на референс</button>
+            </div>
+          </div>
+
+          <p class="form-error" id="form-error" role="alert" hidden></p>
+
+          <div class="form-actions">
+            <button type="button" class="btn btn--primary" id="generate">Сгенерировать заказ</button>
+            <button type="button" class="btn btn--ghost" id="clear-form">Очистить</button>
+          </div>
+        </form>
+
+        <aside class="summary" aria-label="Стоимость заказа">
+          <div class="summary__card">
+            <p class="summary__label">Примерная стоимость</p>
+            <div class="summary__total"><span id="total_price">100</span> <small id="currency_label">₽</small></div>
+            <div class="summary__rows">
+              <div><span>Формат</span><b id="summary-format">Соло</b></div>
+              <div><span>Человек</span><b id="summary-people">1</b></div>
+              <div><span>Предметы</span><b id="summary-props">0</b></div>
+            </div>
+            <div class="summary__split">
+              <div><span>Предоплата 50%</span><b id="summary-prepay">50 ₽</b></div>
+              <div><span>После скетча</span><b id="summary-postpay">50 ₽</b></div>
+            </div>
+            <p class="summary__note">Оплата в рублях или Robux. Курс: 1 ₽ = 1 R$.</p>
+          </div>
+          <p class="summary__small">Точная стоимость подтверждается после обсуждения деталей.</p>
+        </aside>
+      </div>
+
+      <div class="result" id="result-box" hidden>
+        <div class="result__head">
+          <div>
+            <p class="section-kicker">Готово</p>
+            <h3>Ваши данные для заказа</h3>
+          </div>
+          <button type="button" class="btn btn--small btn--primary" id="copy-order">Скопировать текст</button>
+        </div>
+        <pre class="result__text" id="result-text"></pre>
+        <p class="result__note">Затем отправьте этот текст мне в
+          <a href="https://www.tiktok.com/@dylan_993l" target="_blank" rel="noopener">TikTok</a>!</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ============ FOOTER ============ -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer__top">
+      <a class="footer__brand" href="index.html">Dylan<span>.</span>Posing</a>
+      <div class="footer__links">
+        <a class="footer__mini" href="stickers/index.html">Стикеры · 5 ₽</a>
+        <a class="footer__social" href="https://www.tiktok.com/@dylan_993l" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.6 5.82A5.6 5.6 0 0 1 15.3 2h-3.2v13.1a2.7 2.7 0 1 1-1.9-2.58V9.24a6 6 0 1 0 5.1 5.93V8.98a8.8 8.8 0 0 0 5.2 1.7V7.4a5.6 5.6 0 0 1-3.9-1.58Z"/></svg>
+          TikTok · @dylan_993l
+        </a>
+      </div>
+    </div>
+    <div class="footer__bottom">
+      <span>© <span id="year">2026</span> Dylan.Posing</span>
+      <span>Позинг и аватарки для Roblox</span>
+      <button type="button" class="footer__up" id="to-top">Наверх ↑</button>
+    </div>
+  </div>
+</footer>
+
+<!-- ============ LIGHTBOX ============ -->
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Просмотр работы" aria-hidden="true">
+  <button type="button" class="lightbox__close" aria-label="Закрыть">×</button>
+  <button type="button" class="lightbox__nav lightbox__nav--prev" aria-label="Предыдущая работа">‹</button>
+  <div class="lightbox__frame">
+    <img class="lightbox__img" id="lightbox-img" alt="" draggable="false">
+  </div>
+  <button type="button" class="lightbox__nav lightbox__nav--next" aria-label="Следующая работа">›</button>
+  <div class="lightbox__counter" id="lightbox-counter"></div>
+  <div class="lightbox__hint">← → листать · Esc закрыть</div>
+</div>
+
+<!-- ============ REF MODAL ============ -->
+<div class="refmodal" id="refmodal" role="dialog" aria-modal="true" aria-labelledby="refmodal-title" aria-hidden="true">
+  <div class="refmodal__box">
+    <h3 id="refmodal-title">Ссылка на референс</h3>
+    <p>Вставьте ссылку: Pinterest, Google Диск, Telegram или сайт. Текст пишите прямо в поле формы.</p>
+    <input type="text" id="refmodal-input" placeholder="https://..." autocomplete="off" spellcheck="false">
+    <p class="refmodal__error" id="refmodal-error" role="alert"></p>
+    <div class="refmodal__actions">
+      <button type="button" class="btn btn--primary" id="refmodal-apply">Добавить ссылку</button>
+      <button type="button" class="btn btn--ghost" id="refmodal-cancel">Отмена</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/gallery.js"></script>
+<script src="js/ticker.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

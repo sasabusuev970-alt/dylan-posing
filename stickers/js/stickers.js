@@ -1,0 +1,673 @@
+/* =========================================================
+   Dylan.Posing — страница стикеров
+   ========================================================= */
+(function () {
+  'use strict';
+
+  var $ = function (sel, root) { return (root || document).querySelector(sel); };
+  var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
+  var reduced = false;
+  try { reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+
+  var STICKER_PRICE = 5; // ₽ за стикер; 1 ₽ = 1 R$
+
+  /* ---------- Год ---------- */
+  var yearEl = $('#year');
+  if (yearEl) yearEl.textContent = String(new Date().getFullYear());
+
+  /* ---------- Шапка и прогресс ---------- */
+  (function initChrome() {
+    var topbar = $('#topbar');
+    var progress = $('#scroll-progress');
+    var navLinks = $$('.topbar__nav a');
+    var ticking = false;
+
+    function onScroll() {
+      var y = window.scrollY || window.pageYOffset;
+      if (topbar) topbar.classList.toggle('is-scrolled', y > 30);
+      if (progress) {
+        var max = document.documentElement.scrollHeight - window.innerHeight;
+        progress.style.transform = 'scaleX(' + (max > 0 ? Math.min(1, y / max) : 0) + ')';
+      }
+      ticking = false;
+    }
+
+    window.addEventListener('scroll', function () {
+      if (ticking) return;
+      ticking = true;
+      window.requestAnimationFrame(onScroll);
+    }, { passive: true });
+
+    onScroll();
+
+    if ('IntersectionObserver' in window && navLinks.length) {
+      var byId = {};
+      navLinks.forEach(function (link) {
+        var id = (link.getAttribute('href') || '').replace('#', '');
+        if (id) byId[id] = link;
+      });
+
+      var observer = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (!entry.isIntersecting) return;
+          navLinks.forEach(function (l) { l.classList.remove('is-active'); });
+          if (entry.target.id === 'top') return;
+          if (byId[entry.target.id]) byId[entry.target.id].classList.add('is-active');
+        });
+      }, { rootMargin: '-35% 0px -55% 0px', threshold: 0 });
+
+      ['top', 'library', 'pricing', 'faq'].forEach(function (id) {
+        var section = document.getElementById(id);
+        if (section) observer.observe(section);
+      });
+    }
+  })();
+
+  /* ---------- Мобильное меню ---------- */
+  (function initMenu() {
+    var burger = $('#burger');
+    var menu = $('#mobile-menu');
+    if (!burger || !menu) return;
+
+    function setOpen(open) {
+      menu.classList.toggle('is-open', open);
+      document.body.classList.toggle('menu-open', open);
+      burger.setAttribute('aria-expanded', open ? 'true' : 'false');
+      burger.setAttribute('aria-label', open ? 'Закрыть меню' : 'Открыть меню');
+      menu.setAttribute('aria-hidden', open ? 'false' : 'true');
+      document.body.style.overflow = open ? 'hidden' : '';
+    }
+
+    burger.addEventListener('click', function () {
+      setOpen(!menu.classList.contains('is-open'));
+    });
+
+    $$('a', menu).forEach(function (link) {
+      link.addEventListener('click', function () { setOpen(false); });
+    });
+
+    var mq = window.matchMedia('(min-width: 941px)');
+    var onChange = function (e) { if (e.matches) setOpen(false); };
+    if (mq.addEventListener) mq.addEventListener('change', onChange);
+    else if (mq.addListener) mq.addListener(onChange);
+  })();
+
+  /* ---------- Появление при скролле ---------- */
+  (function initReveal() {
+    var items = $$('.section-head, .pricing, .pay-note, .faq, .order, .result');
+    if (!items.length) return;
+    items.forEach(function (el) { el.classList.add('reveal'); });
+    if (reduced || !('IntersectionObserver' in window)) {
+      items.forEach(function (el) { el.classList.add('is-visible'); });
+      return;
+    }
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add('is-visible');
+        observer.unobserve(entry.target);
+      });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.06 });
+    items.forEach(function (el) { observer.observe(el); });
+  })();
+
+  /* ---------- Наверх ---------- */
+  (function initToTop() {
+    var btn = $('#to-top');
+    if (btn) btn.addEventListener('click', function () {
+      window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
+    });
+  })();
+
+  /* =========================================================
+     Выбор стикеров
+     ========================================================= */
+
+  var pickState = { selected: [], category: 'all', query: '', onlyPicked: false, rendered: false };
+
+  function items() {
+    return Array.isArray(window.STICKER_PICKER) ? window.STICKER_PICKER : [];
+  }
+
+  function tagOf(item) {
+    var tags = window.STICKER_TAGS || {};
+    return tags[item.f] || 'other';
+  }
+
+  function categories() {
+    return Array.isArray(window.STICKER_CATEGORIES) && window.STICKER_CATEGORIES.length
+      ? window.STICKER_CATEGORIES
+      : [{ id: 'all', label: 'Все' }];
+  }
+
+  function grid() { return $('#picker-grid'); }
+
+  function renderGrid() {
+    var box = grid();
+    if (!box || pickState.rendered) return;
+    var frag = document.createDocumentFragment();
+
+    items().forEach(function (item) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'pick';
+      btn.setAttribute('aria-pressed', 'false');
+      btn.dataset.name = item.n;
+      btn.dataset.key = item.f;
+      btn.dataset.tag = tagOf(item);
+
+      var frame = document.createElement('span');
+      frame.className = 'pick__frame';
+      var img = document.createElement('img');
+      img.src = item.f;
+      img.alt = '';
+      img.width = 192;
+      img.height = 192;
+      img.loading = 'lazy';
+      img.decoding = 'async';
+      frame.appendChild(img);
+
+      var name = document.createElement('span');
+      name.className = 'pick__name';
+      name.textContent = item.n;
+
+      var check = document.createElement('span');
+      check.className = 'pick__check';
+      check.setAttribute('aria-hidden', 'true');
+      check.textContent = '✓';
+
+      btn.appendChild(frame);
+      btn.appendChild(name);
+      btn.appendChild(check);
+      btn.addEventListener('click', function () { togglePick(item.f, btn); });
+      frag.appendChild(btn);
+    });
+
+    box.appendChild(frag);
+    pickState.rendered = true;
+    buildChips();
+    buildPresets();
+    applyFilter();
+  }
+
+  function buildChips() {
+    var box = $('#picker-chips');
+    if (!box || box.dataset.ready) return;
+
+    var counts = {};
+    items().forEach(function (item) {
+      var tag = tagOf(item);
+      counts[tag] = (counts[tag] || 0) + 1;
+    });
+
+    var picked = document.createElement('button');
+    picked.type = 'button';
+    picked.className = 'chip chip--picked';
+    picked.id = 'picker-chip-picked';
+    picked.textContent = 'Выбранные (0)';
+    picked.addEventListener('click', function () { setOnlyPicked(!pickState.onlyPicked); });
+    box.appendChild(picked);
+
+    categories().forEach(function (cat) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'chip';
+      btn.dataset.cat = cat.id;
+      btn.textContent = cat.id === 'all'
+        ? 'Все (' + items().length + ')'
+        : cat.label + ' (' + (counts[cat.id] || 0) + ')';
+      btn.addEventListener('click', function () { setCategory(cat.id); });
+      box.appendChild(btn);
+    });
+
+    box.dataset.ready = '1';
+    syncChips();
+  }
+
+  function syncChips() {
+    var box = $('#picker-chips');
+    if (!box) return;
+    $$('.chip[data-cat]', box).forEach(function (btn) {
+      btn.classList.toggle('is-active', btn.dataset.cat === pickState.category && !pickState.onlyPicked);
+    });
+    var picked = $('#picker-chip-picked');
+    if (picked) {
+      picked.classList.toggle('is-active', pickState.onlyPicked);
+      picked.textContent = 'Выбранные (' + pickState.selected.length + ')';
+    }
+  }
+
+  function setCategory(id) {
+    pickState.category = id;
+    pickState.onlyPicked = false;
+    syncChips();
+    applyFilter();
+  }
+
+  function setOnlyPicked(on) {
+    pickState.onlyPicked = !!on;
+    if (on) pickState.category = 'all';
+    syncChips();
+    applyFilter();
+  }
+
+  function buildPresets() {
+    var box = $('#picker-presets');
+    if (!box || box.dataset.ready) return;
+    var presets = Array.isArray(window.STICKER_PRESETS) ? window.STICKER_PRESETS : [];
+    presets.forEach(function (preset) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'preset-btn';
+      btn.textContent = preset.label;
+      btn.addEventListener('click', function () { addPreset(preset); });
+      box.appendChild(btn);
+    });
+    box.dataset.ready = '1';
+  }
+
+  function addPreset(preset) {
+    var box = grid();
+    var keys = preset.f || [];
+    var added = 0;
+
+    keys.forEach(function (key) {
+      if (pickState.selected.indexOf(key) === -1) {
+        pickState.selected.push(key);
+        added++;
+      }
+      var el = box ? box.querySelector('.pick[data-key="' + key + '"]') : null;
+      if (el) {
+        el.classList.add('is-selected');
+        el.setAttribute('aria-pressed', 'true');
+      }
+    });
+
+    updateCount();
+    var note = $('#picker-preset-note');
+    if (note) {
+      note.textContent = added
+        ? 'Добавлено: ' + added + ' — лишние можно снять'
+        : 'Эти стикеры уже выбраны';
+      clearTimeout(addPreset.timer);
+      addPreset.timer = setTimeout(function () { note.textContent = ''; }, 3000);
+    }
+  }
+
+  function togglePick(key, btn) {
+    var i = pickState.selected.indexOf(key);
+    if (i === -1) pickState.selected.push(key);
+    else pickState.selected.splice(i, 1);
+
+    if (btn) {
+      var on = pickState.selected.indexOf(key) !== -1;
+      btn.classList.toggle('is-selected', on);
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+    updateCount();
+  }
+
+  function updateCount() {
+    var label = $('#picker-count');
+    if (label) label.innerHTML = 'Выбрано: <strong>' + pickState.selected.length + '</strong>';
+
+    if (pickState.selected.length > 0) setCount(pickState.selected.length);
+
+    syncChips();
+    if (pickState.onlyPicked) applyFilter();
+    updateSummary();
+  }
+
+  function clearPicks() {
+    pickState.selected = [];
+    var box = grid();
+    if (box) {
+      $$('.pick.is-selected', box).forEach(function (el) {
+        el.classList.remove('is-selected');
+        el.setAttribute('aria-pressed', 'false');
+      });
+    }
+    setCount(10);
+    updateCount();
+  }
+
+  function selectAllVisible() {
+    var box = grid();
+    if (!box) return;
+    $$('.pick', box).forEach(function (el) {
+      if (el.hidden) return;
+      var key = el.dataset.key;
+      if (pickState.selected.indexOf(key) === -1) pickState.selected.push(key);
+      el.classList.add('is-selected');
+      el.setAttribute('aria-pressed', 'true');
+    });
+    updateCount();
+  }
+
+  function applyFilter() {
+    var box = grid();
+    if (!box || !pickState.rendered) return;
+
+    var q = (pickState.query || '').trim().toLowerCase();
+    var cat = pickState.category;
+    var only = pickState.onlyPicked;
+    var picked = {};
+    pickState.selected.forEach(function (key) { picked[key] = true; });
+
+    var visible = 0;
+    $$('.pick', box).forEach(function (el) {
+      var name = (el.dataset.name || '').toLowerCase();
+      var tag = el.dataset.tag || 'other';
+      var ok = (!q || name.indexOf(q) !== -1) &&
+               (cat === 'all' || tag === cat) &&
+               (!only || picked[el.dataset.key]);
+      el.hidden = !ok;
+      if (ok) visible++;
+    });
+
+    var empty = $('#picker-empty');
+    if (empty) {
+      empty.hidden = visible !== 0;
+      empty.textContent = only && !pickState.selected.length
+        ? 'Пока ничего не выбрано — нажмите на стикеры, которые нравятся.'
+        : 'Ничего не нашлось — попробуйте другое слово или другую категорию.';
+    }
+
+    var allBtn = $('#picker-select-all');
+    if (allBtn) {
+      allBtn.textContent = q
+        ? 'Выбрать найденные'
+        : (cat !== 'all' || only ? 'Выбрать в фильтре' : 'Выбрать всё');
+    }
+  }
+
+  (function initPickerControls() {
+    var search = $('#picker-search');
+    if (search) {
+      search.addEventListener('input', function () {
+        pickState.query = search.value;
+        applyFilter();
+      });
+    }
+    var all = $('#picker-select-all');
+    if (all) all.addEventListener('click', selectAllVisible);
+    var clear = $('#picker-clear');
+    if (clear) clear.addEventListener('click', clearPicks);
+
+    renderGrid();
+    updateCount();
+  })();
+
+  /* =========================================================
+     Форма заказа
+     ========================================================= */
+
+  function currency() {
+    var el = $('input[name="s_currency"]:checked');
+    return el && el.value === 'robux' ? 'robux' : 'rub';
+  }
+
+  function money(rub) {
+    return Math.round(rub) + (currency() === 'robux' ? ' R$' : ' ₽');
+  }
+
+  function countEl() { return $('#s_count'); }
+
+  function count() {
+    var el = countEl();
+    var n = parseInt(el ? el.value : '', 10);
+    if (!n || n < 1) n = 1;
+    if (n > 235) n = 235;
+    return n;
+  }
+
+  function setCount(n) {
+    var el = countEl();
+    if (!el) return;
+    var value = Math.max(1, Math.min(235, Math.round(Number(n) || 1)));
+    el.value = String(value);
+    var out = $('#s_count-output');
+    if (out) out.textContent = String(value);
+    updateSummary();
+  }
+
+  function heroLabel() {
+    var el = $('input[name="s_hero"]:checked');
+    if (!el) return 'Аватар';
+    if (el.value === 'OC') return 'OC';
+    if (el.value === 'персонаж из фандома') return 'Фандом';
+    return 'Аватар';
+  }
+
+  function places() {
+    return $$('input[name="s_place"]:checked').map(function (i) { return i.value; });
+  }
+
+  function updateSummary() {
+    var total = $('#sticker-total');
+    var cur = $('#sticker-currency');
+    var unit = $('#summary-unit');
+    var c = count();
+
+    if (total) total.textContent = String(c * STICKER_PRICE);
+    if (cur) cur.textContent = currency() === 'robux' ? 'R$' : '₽';
+    if (unit) unit.textContent = STICKER_PRICE + (currency() === 'robux' ? ' R$' : ' ₽');
+
+    var countOut = $('#summary-count');
+    if (countOut) countOut.textContent = String(c);
+
+    var picked = $('#summary-picked');
+    if (picked) picked.textContent = String(pickState.selected.length);
+
+    var hero = $('#summary-hero');
+    if (hero) hero.textContent = heroLabel();
+
+    var place = $('#summary-places');
+    if (place) place.textContent = places().length ? places().join(', ') : 'не указано';
+  }
+
+  (function initFormBindings() {
+    $$('input[name="s_currency"]').forEach(function (r) {
+      r.addEventListener('change', updateSummary);
+    });
+    $$('input[name="s_place"]').forEach(function (c) {
+      c.addEventListener('change', updateSummary);
+    });
+    $$('input[name="s_hero"]').forEach(function (r) {
+      r.addEventListener('change', function () {
+        syncHero();
+        updateSummary();
+      });
+    });
+
+    var range = countEl();
+    if (range) {
+      range.addEventListener('input', function () {
+        var out = $('#s_count-output');
+        if (out) out.textContent = range.value;
+        updateSummary();
+      });
+    }
+
+    $$('.chip[data-count]').forEach(function (chip) {
+      chip.addEventListener('click', function () { setCount(chip.dataset.count); });
+    });
+
+    var out = $('#s_count-output');
+    if (out) out.textContent = String(count());
+
+    updateSummary();
+  })();
+
+  function syncHero() {
+    var isAvatar = heroLabel() === 'Аватар';
+    var nickWrap = $('#s_roblox_wrap');
+    var hint = $('#s_screenshot_hint');
+    if (nickWrap) nickWrap.hidden = !isAvatar;
+    if (hint) hint.hidden = isAvatar;
+  }
+
+  syncHero();
+
+  /* ---------- Ошибка формы ---------- */
+  function showError(message, field) {
+    var box = $('#sticker-error');
+    if (box) {
+      box.textContent = message;
+      box.hidden = !message;
+    }
+    if (message) {
+      var result = $('#sticker-result');
+      if (result) result.hidden = true;
+    }
+    if (field) {
+      field.classList.toggle('is-invalid', !!message);
+      if (message) field.focus();
+    }
+  }
+
+  /* ---------- Текст выбранных стикеров ---------- */
+  function selectionText() {
+    var all = items();
+    if (!pickState.selected.length || !all.length) return '';
+
+    var picked = {};
+    pickState.selected.forEach(function (key) { picked[key] = true; });
+
+    var chosen = [];
+    var excluded = [];
+    all.forEach(function (item) {
+      if (picked[item.f]) chosen.push(item.n);
+      else excluded.push(item.n);
+    });
+
+    if (!excluded.length) return 'Стикеры: все виды';
+    if (chosen.length > excluded.length) {
+      return 'Стикеры: все виды, кроме:\n' + excluded.map(function (n) { return ' ' + n; }).join('\n');
+    }
+    return 'Стикеры:\n' + chosen.map(function (n) { return ' ' + n; }).join('\n');
+  }
+
+  /* ---------- Сборка заказа ---------- */
+  function generateOrder() {
+    var heroValue = ($('input[name="s_hero"]:checked') || {}).value || 'аватар Roblox';
+    var isAvatar = heroValue === 'аватар Roblox';
+    var nickEl = $('#s_roblox_nick');
+    var nick = nickEl ? nickEl.value.trim() : '';
+
+    if (isAvatar && !nick) {
+      showError('Напишите, пожалуйста, ник в Roblox — по нему я найду ваш аватар.', nickEl);
+      return;
+    }
+    showError('', nickEl);
+
+    var c = count();
+    var placeList = places();
+
+    var text = 'Привет! Хочу заказать стикеры.\n\n';
+    if (isAvatar) {
+      text += 'Персонаж: аватар Roblox — ' + nick + '\n';
+    } else {
+      text += 'Персонаж: ' + heroValue + '\n';
+      text += 'Референс: скрин персонажа скину отдельным сообщением\n';
+    }
+
+    text += 'Количество стикеров: ' + c + '\n';
+    text += 'Куда: ' + (placeList.length ? placeList.join(', ') : 'не указано') + '\n';
+
+    var pickText = selectionText();
+    text += (pickText || 'Эмоции: на ваше усмотрение') + '\n';
+
+    var wishesEl = $('#s_wishes');
+    var wishes = wishesEl ? wishesEl.value.trim() : '';
+    if (wishes) text += 'Пожелания: ' + wishes + '\n';
+
+    text += '\nОплата: ' + (currency() === 'robux'
+      ? 'Robux (R$), перевод через Roblox Plus'
+      : 'рубли (₽)') + '\n';
+    text += 'Цена: ' + money(c * STICKER_PRICE) + ' (' + STICKER_PRICE +
+      (currency() === 'robux' ? ' R$' : ' ₽') + ' × ' + c + ')';
+
+    var resultText = $('#sticker-result-text');
+    var resultBox = $('#sticker-result');
+    if (resultText) resultText.textContent = text;
+    if (resultBox) {
+      resultBox.hidden = false;
+      resultBox.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' });
+    }
+  }
+
+  (function initOrderButtons() {
+    var gen = $('#sticker-generate');
+    if (gen) gen.addEventListener('click', generateOrder);
+
+    var copy = $('#sticker-copy');
+    if (copy) {
+      copy.addEventListener('click', function () {
+        var text = ($('#sticker-result-text') || {}).textContent || '';
+        function done() {
+          copy.textContent = 'Скопировано';
+          setTimeout(function () { copy.textContent = 'Скопировать текст'; }, 1800);
+        }
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(text).then(done).catch(function () { fallbackCopy(text, done); });
+        } else {
+          fallbackCopy(text, done);
+        }
+      });
+    }
+
+    var reset = $('#sticker-reset');
+    if (reset) reset.addEventListener('click', function () {
+      var form = $('#sticker-form');
+      if (form) {
+        $$('input[type="text"], textarea', form).forEach(function (el) { el.value = ''; });
+        $$('input[type="checkbox"]', form).forEach(function (el) { el.checked = el.value === 'Telegram'; });
+        var rub = $('input[name="s_currency"][value="rub"]', form);
+        if (rub) rub.checked = true;
+        var avatar = $('input[name="s_hero"][value="аватар Roblox"]', form);
+        if (avatar) avatar.checked = true;
+      }
+
+      setCount(10);
+      var out = $('#s_count-output');
+      if (out) out.value = '10';
+
+      var search = $('#picker-search');
+      if (search) search.value = '';
+      pickState.query = '';
+      pickState.category = 'all';
+      pickState.onlyPicked = false;
+
+      clearPicks();
+      syncChips();
+      applyFilter();
+      syncHero();
+      showError('', $('#s_roblox_nick'));
+
+      var resultBox = $('#sticker-result');
+      if (resultBox) resultBox.hidden = true;
+
+      updateSummary();
+      window.scrollTo({ top: $('#order').offsetTop - 80, behavior: reduced ? 'auto' : 'smooth' });
+    });
+  })();
+
+  function fallbackCopy(text, done) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    try {
+      document.execCommand('copy');
+      done();
+    } catch (e) {
+      var btn = $('#sticker-copy');
+      if (btn) btn.textContent = 'Не удалось скопировать';
+    }
+    document.body.removeChild(ta);
+  }
+})();
