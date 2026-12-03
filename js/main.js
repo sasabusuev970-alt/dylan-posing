@@ -274,6 +274,7 @@
   function showSlide() {
     if (!lightboxImg || !lightboxFiles.length) return;
     var file = lightboxFiles[lightboxIndex];
+    lightbox.classList.toggle('is-stages', lightboxMode === 'stages');
     lightboxImg.src = lightboxMode === 'stages' ? file : imageUrl(file, true);
     lightboxImg.alt = lightboxMode === 'stages'
       ? 'Этап разработки ' + (lightboxIndex + 1)

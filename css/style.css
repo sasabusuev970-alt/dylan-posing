@@ -724,9 +724,24 @@ body.menu-open .burger span:last-child { top: 20px; transform: rotate(-45deg); }
 .work:hover { border-color: rgba(139, 92, 246, 0.6); }
 .work:hover img { transform: scale(1.045); filter: brightness(1.06); }
 
+/* Водяной знак на работах — как на старой версии сайта */
+.work::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: url("watermark.webp");
+  background-repeat: repeat;
+  background-position: 0 0;
+  background-size: min(100%, 382px) auto;
+  opacity: .45;
+  pointer-events: none;
+  z-index: 1;
+}
+
 .work__overlay {
   position: absolute;
   inset: 0;
+  z-index: 2;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
@@ -757,6 +772,7 @@ body.menu-open .burger span:last-child { top: 20px; transform: rotate(-45deg); }
   position: absolute;
   top: 14px;
   right: 16px;
+  z-index: 2;
   color: rgba(233, 230, 241, 0.7);
   font-family: var(--font-head);
   font-size: 0.72rem;
@@ -1931,6 +1947,17 @@ input[type="range"]::-moz-range-thumb {
   max-width: min(92vw, 1000px);
   max-height: 84vh;
 }
+
+.lightbox__frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("watermark.webp") 0 0 / 100% auto repeat;
+  opacity: .45;
+  pointer-events: none;
+}
+
+.lightbox.is-stages .lightbox__frame::after { display: none; }
 
 .lightbox__img {
   max-width: 100%;
