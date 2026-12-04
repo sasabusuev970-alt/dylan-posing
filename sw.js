@@ -1,5 +1,5 @@
-/* Dylan.Posing — service worker */
-var VERSION = 'dylan-v1';
+﻿/* Dylan.Posing — service worker */
+var VERSION = 'dylan-v2';
 var SHELL = [
   './',
   './index.html',
