@@ -2085,6 +2085,8 @@ input[type="range"]::-moz-range-thumb {
   transition: transform 0.1s ease-out;
   will-change: transform;
   user-select: none;
+  cursor: zoom-in;
+  touch-action: none;
 }
 
 .lightbox__img:not([style*="scale"]) {
@@ -2094,6 +2096,18 @@ input[type="range"]::-moz-range-thumb {
 
 .lightbox.is-zoomed .lightbox__frame {
   overflow: visible;
+}
+
+.lightbox.is-zoomed .lightbox__img {
+  cursor: grab;
+}
+
+.lightbox.is-zoomed .lightbox__img:active {
+  cursor: grabbing;
+}
+
+.lightbox__img.is-panning {
+  cursor: grabbing;
 }
 
 .lightbox__close {
