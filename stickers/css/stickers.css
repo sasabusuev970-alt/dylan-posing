@@ -367,6 +367,25 @@
 
 .pick.is-selected .pick__name { color: var(--text); }
 
+.pick__play {
+  position: absolute;
+  right: 7px;
+  bottom: 7px;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: rgba(7, 6, 11, 0.62);
+  color: #d9d4e6;
+  font-size: 0.5rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.pick__play:hover { background: var(--accent); color: #fff; }
+.pick__play:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
 .lib__empty {
   margin-top: 14px;
   color: var(--muted);

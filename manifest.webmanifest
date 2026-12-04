@@ -1,0 +1,48 @@
+{
+  "name": "Dylan.Posing — позинг, аватарки и стикеры",
+  "short_name": "Dylan.Posing",
+  "description": "Позинг, аватарки и стикеры для Roblox на заказ.",
+  "lang": "ru",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#07060b",
+  "theme_color": "#8b5cf6",
+  "categories": ["art", "shopping", "design"],
+  "icons": [
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "favicon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Позинг",
+      "short_name": "Позинг",
+      "url": "./posing.html",
+      "icons": [{ "src": "favicon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Стикеры",
+      "short_name": "Стикеры",
+      "url": "./stickers/",
+      "icons": [{ "src": "favicon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}

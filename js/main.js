@@ -137,9 +137,13 @@
   var activeFilter = 'all';
 
   function imageUrl(file, full) {
-    var isJpeg = /\.(jpe?g)$/i.test(file);
     var useSmall = !full || (window.matchMedia('(max-width: 720px)').matches);
-    return (isJpeg && useSmall ? PORTFOLIO_SMALL : PORTFOLIO_FOLDER) + file;
+    return (useSmall ? PORTFOLIO_SMALL : PORTFOLIO_FOLDER) + file.replace(/\.jpe?g$/i, '.webp');
+  }
+
+  function imageSrcset(file) {
+    var name = file.replace(/\.jpe?g$/i, '.webp');
+    return PORTFOLIO_SMALL + name + ' 600w, ' + PORTFOLIO_FOLDER + name + ' 1200w';
   }
 
   function tagLabel(tag) {
@@ -163,6 +167,10 @@
       var img = document.createElement('img');
       var featured = i === 0 && window.matchMedia('(min-width: 481px)').matches;
       img.src = imageUrl(file, featured);
+      img.srcset = imageSrcset(file);
+      img.sizes = featured
+        ? '(max-width: 720px) 100vw, 900px'
+        : '(max-width: 720px) 50vw, 420px';
       img.alt = 'Работа Dylan.Posing — ' + tagLabel(tag).toLowerCase();
       img.loading = i < 3 ? 'eager' : 'lazy';
       img.decoding = 'async';
@@ -246,7 +254,7 @@
   var lightboxFiles = [];
   var lightboxIndex = 0;
   var lightboxMode = 'portfolio';
-  var STAGE_SRC = ['stages/1.jpg', 'stages/2.jpg', 'stages/3.jpg', 'stages/4.jpg'];
+  var STAGE_SRC = ['stages/1.webp', 'stages/2.webp', 'stages/3.webp', 'stages/4.webp'];
   var touchX = null;
 
   function openLightbox(index) {
@@ -329,10 +337,10 @@
     if (!image || !items.length) return;
 
     var stages = [
-      { file: 'stages/1.jpg', caption: 'Настройка персонажа' },
-      { file: 'stages/2.jpg', caption: 'Настройка позы' },
-      { file: 'stages/3.jpg', caption: 'Освещение и материал на теле' },
-      { file: 'stages/4.jpg', caption: 'Итог' }
+      { file: 'stages/1.webp', caption: 'Настройка персонажа' },
+      { file: 'stages/2.webp', caption: 'Настройка позы' },
+      { file: 'stages/3.webp', caption: 'Освещение и материал на теле' },
+      { file: 'stages/4.webp', caption: 'Итог' }
     ];
     var current = 0;
 
@@ -424,6 +432,7 @@
   var PROPS_PRICE = 5;
   var ROBUX_RATE = 1;
   var STORAGE_KEY = 'dylanOrderData_v2';
+  var LAST_ORDER_KEY = 'dylanLastOrder_v1';
 
   var form = $('#order-form');
   var peopleInput = $('#people_count');
@@ -549,32 +558,29 @@
     updateSummary();
   }
 
+  function collectForm() {
+    return {
+      nickname: $('#nickname') ? $('#nickname').value : '',
+      people: currentPeople(),
+      currency: currency(),
+      body: ($('input[name="body_type"]:checked', form) || {}).value || 'nonmetal',
+      bg: $('#bg_desc') ? $('#bg_desc').value : '',
+      pose: $('#pose_desc') ? $('#pose_desc').value : '',
+      props: currentProps(),
+      propsText: $('#props') ? $('#props').value : '',
+      wishes: $('#wishes') ? $('#wishes').value : ''
+    };
+  }
+
   function saveForm() {
     if (!form) return;
     try {
-      var data = {
-        nickname: $('#nickname') ? $('#nickname').value : '',
-        people: currentPeople(),
-        currency: currency(),
-        body: ($('input[name="body_type"]:checked', form) || {}).value || 'nonmetal',
-        bg: $('#bg_desc') ? $('#bg_desc').value : '',
-        pose: $('#pose_desc') ? $('#pose_desc').value : '',
-        props: currentProps(),
-        propsText: $('#props') ? $('#props').value : '',
-        wishes: $('#wishes') ? $('#wishes').value : ''
-      };
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(collectForm()));
     } catch (e) {}
   }
 
-  function loadForm() {
-    if (!form) return;
-    var raw = null;
-    try { raw = localStorage.getItem(STORAGE_KEY); } catch (e) {}
-    if (!raw) return;
-
-    var data;
-    try { data = JSON.parse(raw); } catch (e) { return; }
+  function applyFormData(data) {
+    if (!form || !data) return;
 
     if ($('#nickname')) $('#nickname').value = data.nickname || '';
     if (peopleInput) peopleInput.value = String(Math.max(1, Math.min(6, parseInt(data.people, 10) || 1)));
@@ -590,6 +596,37 @@
     if (body) body.checked = true;
 
     updateAll(parseInt(data.props, 10) || 0);
+  }
+
+  function readStored(key) {
+    try {
+      var raw = localStorage.getItem(key);
+      if (!raw) return null;
+      return JSON.parse(raw);
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function syncRepeatButton() {
+    var btn = $('#repeat-order');
+    if (!btn) return;
+    var last = readStored(LAST_ORDER_KEY);
+    btn.hidden = !last;
+    if (last && last.date) {
+      var d = new Date(last.date);
+      if (!isNaN(d.getTime())) {
+        btn.textContent = 'Повторить заказ от ' +
+          d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' });
+      }
+    }
+  }
+
+  function loadForm() {
+    if (!form) return;
+    var data = readStored(STORAGE_KEY);
+    if (!data) return;
+    applyFormData(data);
   }
 
   function showError(message, field) {
@@ -659,6 +696,13 @@
       resultBox.classList.add('is-visible');
       resultBox.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' });
     }
+
+    try {
+      var snapshot = collectForm();
+      snapshot.date = new Date().toISOString();
+      localStorage.setItem(LAST_ORDER_KEY, JSON.stringify(snapshot));
+    } catch (e) {}
+    syncRepeatButton();
   }
 
   function copyText(text, button) {
@@ -706,6 +750,20 @@
   if (form && peopleInput) {
     loadForm();
     updateAll();
+    syncRepeatButton();
+
+    var repeat = $('#repeat-order');
+    if (repeat) {
+      repeat.addEventListener('click', function () {
+        var last = readStored(LAST_ORDER_KEY);
+        if (!last) return;
+        applyFormData(last);
+        saveForm();
+        syncRepeatButton();
+        hideError();
+        window.scrollTo({ top: $('#order').offsetTop - 80, behavior: reduced ? 'auto' : 'smooth' });
+      });
+    }
 
     peopleInput.addEventListener('input', function () {
       var max = currentPeople() * PROPS_PER_PERSON;

@@ -26,58 +26,13 @@
 <link rel="icon" href="../favicon.ico" sizes="any">
 <link rel="icon" type="image/png" href="../favicon-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;900&family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@500;600;700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../css/style.css">
 <link rel="stylesheet" href="css/stickers.css">
 <link rel="stylesheet" href="../css/protect.css">
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@graph": [
-    {
-      "@type": "WebSite",
-      "@id": "https://dylan-posing.online/#website",
-      "url": "https://dylan-posing.online/",
-      "name": "Dylan.Posing",
-      "inLanguage": "ru-RU"
-    },
-    {
-      "@type": "Person",
-      "@id": "https://dylan-posing.online/#person",
-      "name": "Dylan",
-      "alternateName": "Dylan.Posing",
-      "url": "https://dylan-posing.online/",
-      "sameAs": ["https://www.tiktok.com/@dylan_993l"],
-      "jobTitle": "Художник по позингу для Roblox"
-    },
-    {
-      "@type": "Service",
-      "@id": "https://dylan-posing.online/stickers/#service",
-      "name": "Стикеры по вашему персонажу",
-      "serviceType": "Стикеры для Roblox, Telegram и TikTok",
-      "description": "Наборы стикеров по вашему персонажу: Roblox, OC или фандом. WebP и PNG 512×512.",
-      "provider": { "@id": "https://dylan-posing.online/#person" },
-      "areaServed": "Worldwide",
-      "availableChannel": {
-        "@type": "ServiceChannel",
-        "serviceUrl": "https://dylan-posing.online/stickers/"
-      },
-      "offers": [
-        {
-          "@type": "Offer",
-          "name": "Стикер",
-          "price": "5",
-          "priceCurrency": "RUB",
-          "availability": "https://schema.org/InStock",
-          "url": "https://dylan-posing.online/stickers/#pricing"
-        }
-      ]
-    }
-  ]
-}
-</script>
 </head>
 <body>
 
@@ -122,7 +77,7 @@
   <!-- ============ HERO ============ -->
   <section class="hero shero" id="top">
     <div class="hero__bg" aria-hidden="true">
-      <img src="../hero-bg.jpg" alt="" fetchpriority="high">
+      <img src="../hero-bg.webp" alt="" fetchpriority="high">
     </div>
     <div class="hero__veil" aria-hidden="true"></div>
 
@@ -354,6 +309,7 @@
 
           <div class="form-actions">
             <button type="button" class="btn btn--primary" id="sticker-generate">Собрать заказ</button>
+            <button type="button" class="btn btn--ghost" id="sticker-repeat" hidden>Повторить последний заказ</button>
             <button type="button" class="btn btn--ghost" id="sticker-reset">Очистить</button>
           </div>
         </form>
@@ -465,5 +421,6 @@
 <script src="../js/ticker.js"></script>
 <script src="js/stickers.js"></script>
 <script src="../js/protect.js" defer></script>
+<script>if ('serviceWorker' in navigator) { window.addEventListener('load', function () { navigator.serviceWorker.register('../sw.js', { scope: '../' }).catch(function () {}); }); }</script>
 </body>
 </html>

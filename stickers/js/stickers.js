@@ -142,6 +142,59 @@
 
   function grid() { return $('#picker-grid'); }
 
+  var PREVIEW_PREFIX = 'media/picker/preview/';
+  var canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  var lastPlayer = null;
+
+  function previewUrl(file) {
+    return PREVIEW_PREFIX + file.split('/').pop();
+  }
+
+  function bindPreview(img, file) {
+    var animated = false;
+
+    function play() {
+      if (lastPlayer && lastPlayer !== stop) lastPlayer();
+      lastPlayer = stop;
+      if (animated) return;
+      animated = true;
+      img.src = file;
+    }
+
+    function stop() {
+      if (!animated) return;
+      animated = false;
+      img.src = previewUrl(file);
+    }
+
+    if (canHover) {
+      img.addEventListener('pointerenter', play);
+      img.addEventListener('pointerleave', stop);
+      return null;
+    }
+
+    var badge = document.createElement('span');
+    badge.className = 'pick__play';
+    badge.setAttribute('role', 'button');
+    badge.setAttribute('tabindex', '0');
+    badge.setAttribute('aria-label', 'Показать анимацию');
+    badge.textContent = '▶';
+
+    function toggle(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (animated) stop();
+      else play();
+    }
+
+    badge.addEventListener('click', toggle);
+    badge.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') toggle(e);
+    });
+
+    return badge;
+  }
+
   function renderGrid() {
     var box = grid();
     if (!box || pickState.rendered) return;
@@ -160,12 +213,13 @@
       var frame = document.createElement('span');
       frame.className = 'pick__frame';
       var img = document.createElement('img');
-      img.src = item.f;
+      img.src = previewUrl(item.f);
       img.alt = '';
       img.width = 192;
       img.height = 192;
       img.loading = 'lazy';
       img.decoding = 'async';
+      var badge = bindPreview(img, item.f);
       frame.appendChild(img);
 
       var name = document.createElement('span');
@@ -180,6 +234,7 @@
       btn.appendChild(frame);
       btn.appendChild(name);
       btn.appendChild(check);
+      if (badge) btn.appendChild(badge);
       btn.addEventListener('click', function () { togglePick(item.f, btn); });
       frag.appendChild(btn);
     });
@@ -546,6 +601,77 @@
     }
   }
 
+  /* ---------- Последний заказ ---------- */
+  var LAST_ORDER_KEY = 'dylanStickerOrder_v1';
+
+  function collectOrder() {
+    return {
+      hero: ($('input[name="s_hero"]:checked') || {}).value || 'аватар Roblox',
+      nick: ($('#s_roblox_nick') || {}).value || '',
+      count: count(),
+      places: places(),
+      currency: currency(),
+      wishes: ($('#s_wishes') || {}).value || '',
+      selected: pickState.selected.slice(),
+      date: new Date().toISOString()
+    };
+  }
+
+  function saveLastOrder() {
+    try { localStorage.setItem(LAST_ORDER_KEY, JSON.stringify(collectOrder())); } catch (e) {}
+    syncRepeat();
+  }
+
+  function readLastOrder() {
+    try {
+      var raw = localStorage.getItem(LAST_ORDER_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) { return null; }
+  }
+
+  function syncRepeat() {
+    var btn = $('#sticker-repeat');
+    if (!btn) return;
+    var last = readLastOrder();
+    btn.hidden = !last;
+    if (last && last.date) {
+      var d = new Date(last.date);
+      if (!isNaN(d.getTime())) {
+        btn.textContent = 'Повторить заказ от ' +
+          d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' });
+      }
+    }
+  }
+
+  function applyOrder(data) {
+    if (!data) return;
+    var hero = $('input[name="s_hero"][value="' + data.hero + '"]');
+    if (hero) hero.checked = true;
+    var nick = $('#s_roblox_nick');
+    if (nick) nick.value = data.nick || '';
+    setCount(data.count || 10);
+    $$('input[name="s_place"]').forEach(function (el) {
+      el.checked = (data.places || []).indexOf(el.value) !== -1;
+    });
+    var cur = $('input[name="s_currency"][value="' + (data.currency || 'rub') + '"]');
+    if (cur) cur.checked = true;
+    var wishes = $('#s_wishes');
+    if (wishes) wishes.value = data.wishes || '';
+
+    pickState.selected = (data.selected || []).slice();
+    var box = grid();
+    if (box) {
+      $$('.pick', box).forEach(function (el) {
+        var on = pickState.selected.indexOf(el.dataset.key) !== -1;
+        el.classList.toggle('is-selected', on);
+        el.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+    }
+    updateCount();
+    syncHero();
+    updateSummary();
+  }
+
   /* ---------- Текст выбранных стикеров ---------- */
   function selectionText() {
     var all = items();
@@ -615,11 +741,25 @@
       resultBox.hidden = false;
       resultBox.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' });
     }
+    saveLastOrder();
   }
 
   (function initOrderButtons() {
     var gen = $('#sticker-generate');
     if (gen) gen.addEventListener('click', generateOrder);
+
+    var repeat = $('#sticker-repeat');
+    if (repeat) {
+      repeat.addEventListener('click', function () {
+        applyOrder(readLastOrder());
+        var result = $('#sticker-result');
+        if (result) result.hidden = true;
+        showError('');
+        var form = $('#sticker-form');
+        if (form) form.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+      });
+    }
+    syncRepeat();
 
     var copy = $('#sticker-copy');
     if (copy) {

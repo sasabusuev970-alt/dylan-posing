@@ -47,7 +47,7 @@ body.home::before {
   background:
     radial-gradient(circle at 12% 0%, rgba(76, 29, 149, 0.55), transparent 46%),
     radial-gradient(circle at 92% 100%, rgba(139, 92, 246, 0.22), transparent 52%),
-    url("../hero-bg.jpg") center / cover no-repeat;
+    url("../hero-bg.webp") center / cover no-repeat;
   opacity: 0.38;
   filter: saturate(0.85);
 }
