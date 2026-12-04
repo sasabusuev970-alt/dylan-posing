@@ -408,7 +408,7 @@
     var tagRight = $('.texture__tag--right');
 
     function update(value) {
-      var pos = Math.max(0, Math.min(100, Number(value)));
+      var pos = Math.max(0, Math.min(100, Number(value) || 0));
       stage.style.setProperty('--pos', pos + '%');
       if (caption) caption.textContent = pos >= 50 ? captions.metal : captions.matte;
       if (tagLeft) tagLeft.style.opacity = pos > 6 ? '1' : '0';
@@ -424,6 +424,45 @@
         update(range.value);
       });
     });
+
+    // --- Drag по всей площади стадии (stage + range) ---
+    var isDragging = false;
+
+    function startDrag(e, target) {
+      if (e.button !== undefined && e.button !== 0) return;
+      isDragging = true;
+      target.classList.add('is-dragging');
+      if (target.setPointerCapture) {
+        try { target.setPointerCapture(e.pointerId); } catch (err) {}
+      }
+      var rect = stage.getBoundingClientRect();
+      var pos = (e.clientX - rect.left) / rect.width * 100;
+      range.value = String(Math.round(Math.max(0, Math.min(100, pos))));
+      update(range.value);
+      e.preventDefault();
+    }
+
+    function moveDrag(e) {
+      if (!isDragging) return;
+      var rect = stage.getBoundingClientRect();
+      var pos = (e.clientX - rect.left) / rect.width * 100;
+      range.value = String(Math.round(Math.max(0, Math.min(100, pos))));
+      update(range.value);
+    }
+
+    function endDrag() {
+      isDragging = false;
+      stage.classList.remove('is-dragging');
+      range.classList.remove('is-dragging');
+    }
+
+    // События на stage (основной слой) — range теперь pointer-events: none
+    stage.addEventListener('pointerdown', function (e) { startDrag(e, stage); });
+    stage.addEventListener('pointermove', moveDrag);
+    stage.addEventListener('pointerup', endDrag);
+    stage.addEventListener('pointercancel', endDrag);
+    stage.addEventListener('lostpointercapture', endDrag);
+
   })();
 
   /* ---------- Заказ ---------- */

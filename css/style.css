@@ -1,4 +1,4 @@
-/* =========================================================
+﻿/* =========================================================
    Dylan.Posing — redesign
    Палитра сохранена: #07060b / #0e0c15 / #8b5cf6
    ========================================================= */
@@ -1004,6 +1004,7 @@ body.menu-open .burger span:last-child { top: 20px; transform: rotate(-45deg); }
   cursor: ew-resize;
   touch-action: pan-y;
   user-select: none;
+  pointer-events: auto; /* ловит клики/драг по всей площади */
 }
 
 .texture__img {
@@ -1012,7 +1013,23 @@ body.menu-open .burger span:last-child { top: 20px; transform: rotate(-45deg); }
   width: 100%;
   height: 100%;
   object-fit: cover;
-  pointer-events: none;
+  pointer-events: none; /* картинки не блокируют события */
+}
+
+/* Невидимый range на весь stage — дублер для нативного ползунка */
+.texture .texture__range {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: ew-resize;
+  touch-action: pan-y;
+  -webkit-appearance: none;
+  appearance: none;
+  pointer-events: auto; /* ловит события поверх картинок */
 }
 
 .texture__img--over {
@@ -1067,10 +1084,11 @@ body.menu-open .burger span:last-child { top: 20px; transform: rotate(-45deg); }
 .texture__tag--left { left: 14px; }
 .texture__tag--right { right: 14px; }
 
-.texture__range {
+/* Range — только для клавиатуры/аксессибилити, не перехватывает указатель */
+.texture .texture__range {
   position: absolute;
   inset: 0;
-  z-index: 5;
+  z-index: 1; /* под stage */
   width: 100%;
   height: 100%;
   margin: 0;
@@ -1079,6 +1097,23 @@ body.menu-open .burger span:last-child { top: 20px; transform: rotate(-45deg); }
   touch-action: pan-y;
   -webkit-appearance: none;
   appearance: none;
+  pointer-events: none; /* НЕ ловит клики — драг делает stage */
+}
+
+.texture .texture__range:focus {
+  pointer-events: auto; /* при фокусе (Tab) — работает нативно */
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.texture .texture__range::-webkit-slider-runnable-track { height: 100%; background: transparent; }
+.texture .texture__range::-moz-range-track { height: 100%; background: transparent; }
+.texture .texture__range::-webkit-slider-thumb { width: 44px; height: 100%; margin-top: 0; border: 0; background: transparent; box-shadow: none; }
+.texture .texture__range::-moz-range-thumb { width: 44px; height: 100%; border: 0; background: transparent; box-shadow: none; }
+
+.texture__stage:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
 }
 
 .texture__meta { max-width: 420px; }
