@@ -123,7 +123,7 @@
      Выбор стикеров
      ========================================================= */
 
-  var pickState = { selected: [], category: 'all', query: '', onlyPicked: false, rendered: false };
+  var pickState = { selected: [], category: 'emo', query: '', onlyPicked: false, rendered: false };
 
   function items() {
     return Array.isArray(window.STICKER_PICKER) ? window.STICKER_PICKER : [];
@@ -155,6 +155,7 @@
       btn.dataset.name = item.n;
       btn.dataset.key = item.f;
       btn.dataset.tag = tagOf(item);
+      btn.title = item.n;
 
       var frame = document.createElement('span');
       frame.className = 'pick__frame';
@@ -311,6 +312,13 @@
     var label = $('#picker-count');
     if (label) label.innerHTML = 'Выбрано: <strong>' + pickState.selected.length + '</strong>';
 
+    var sum = $('#picker-summary');
+    if (sum) {
+      sum.textContent = pickState.selected.length
+        ? 'выбрано ' + pickState.selected.length
+        : items().length + ' примеров';
+    }
+
     if (pickState.selected.length > 0) setCount(pickState.selected.length);
 
     syncChips();
@@ -349,7 +357,7 @@
     if (!box || !pickState.rendered) return;
 
     var q = (pickState.query || '').trim().toLowerCase();
-    var cat = pickState.category;
+    var cat = q ? 'all' : pickState.category;
     var only = pickState.onlyPicked;
     var picked = {};
     pickState.selected.forEach(function (key) { picked[key] = true; });
@@ -382,6 +390,18 @@
   }
 
   (function initPickerControls() {
+    var toggle = $('#picker-toggle');
+    var body = $('#lib-body');
+    if (toggle && body) {
+      toggle.addEventListener('click', function () {
+        var open = body.hidden;
+        body.hidden = !open;
+        toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        var lib = $('#library');
+        if (lib) lib.classList.toggle('is-open', open);
+      });
+    }
+
     var search = $('#picker-search');
     if (search) {
       search.addEventListener('input', function () {
@@ -636,7 +656,7 @@
       var search = $('#picker-search');
       if (search) search.value = '';
       pickState.query = '';
-      pickState.category = 'all';
+      pickState.category = 'emo';
       pickState.onlyPicked = false;
 
       clearPicks();

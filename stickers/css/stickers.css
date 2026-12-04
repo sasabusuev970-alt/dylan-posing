@@ -75,53 +75,91 @@
 /* ---------- Библиотека стикеров ---------- */
 
 .lib {
-  padding: clamp(16px, 2.2vw, 26px);
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: 10px;
   background: linear-gradient(180deg, rgba(19, 17, 28, 0.92), rgba(11, 9, 17, 0.78));
+  overflow: hidden;
 }
 
-.lib__head {
+.lib__title {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.lib__toggle {
   display: flex;
-  flex-direction: column;
-  gap: 7px;
-  margin-bottom: 20px;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: clamp(13px, 1.8vw, 18px) clamp(14px, 2vw, 22px);
+  border: 0;
+  background: none;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
 }
 
-.lib__head h3 {
-  font-size: clamp(1.15rem, 2vw, 1.45rem);
+.lib__toggle:hover { background: rgba(139, 92, 246, 0.07); }
+
+.lib__toggle-label {
+  font-family: var(--font-head);
+  font-size: clamp(1.02rem, 1.8vw, 1.25rem);
+  font-weight: 600;
   letter-spacing: 0.02em;
 }
 
-.lib__head p {
-  max-width: 70ch;
+.lib__toggle-meta {
+  margin-left: auto;
   color: var(--muted);
-  font-size: 0.9rem;
-  line-height: 1.65;
+  font-size: 0.66rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
 }
 
-.section--order .lib {
-  margin-bottom: clamp(44px, 7vh, 84px);
+.lib__toggle svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: var(--muted);
+  transition: transform .3s var(--ease);
 }
 
-/* внутри заказа библиотека — компактный выборщик, а не длинная галерея */
-.section--order .lib__grid {
-  max-height: clamp(340px, 62vh, 640px);
+.lib.is-open .lib__toggle svg { transform: rotate(180deg); }
+
+.lib__body {
+  padding: 2px clamp(14px, 2vw, 22px) clamp(14px, 2vw, 20px);
+  max-height: min(70vh, 620px);
   overflow-y: auto;
-  padding-right: 6px;
   overscroll-behavior: contain;
   scrollbar-width: thin;
   scrollbar-color: rgba(139, 92, 246, 0.45) transparent;
 }
 
-.section--order .lib__grid::-webkit-scrollbar { width: 6px; }
+.lib__body[hidden] { display: none; }
 
-.section--order .lib__grid::-webkit-scrollbar-thumb {
+.lib__body::-webkit-scrollbar { width: 6px; }
+
+.lib__body::-webkit-scrollbar-thumb {
   border-radius: 999px;
   background: rgba(139, 92, 246, 0.45);
 }
 
-.section--order .lib__grid::-webkit-scrollbar-track { background: transparent; }
+.lib__body::-webkit-scrollbar-track { background: transparent; }
+
+.lib__controls {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  padding-top: 4px;
+  padding-bottom: 6px;
+  background: var(--surface);
+  box-shadow: 0 8px 12px -10px rgba(0, 0, 0, 0.9);
+}
+
+.section--order .lib {
+  margin-bottom: clamp(44px, 7vh, 84px);
+}
 
 .lib__bar {
   display: flex;
@@ -205,8 +243,8 @@
 
 .lib__chips {
   display: flex;
-  gap: 8px;
-  padding: 18px 0 4px;
+  gap: 6px;
+  padding: 12px 0 2px;
   overflow-x: auto;
   scrollbar-width: none;
   -ms-overflow-style: none;
@@ -214,7 +252,7 @@
 
 .lib__chips::-webkit-scrollbar { display: none; }
 
-.lib__chips .chip { flex: 0 0 auto; padding: 8px 14px; }
+.lib__chips .chip { flex: 0 0 auto; padding: 7px 12px; font-size: 0.66rem; }
 
 .lib__chips .chip.is-active {
   border-color: var(--accent);
@@ -227,9 +265,9 @@
 .lib__presets {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   flex-wrap: wrap;
-  margin-top: 14px;
+  margin-top: 8px;
 }
 
 .lib__presets-label {
@@ -241,25 +279,24 @@
 }
 
 .lib__preset-note {
-  min-height: 1.3em;
-  margin-top: 10px;
+  min-height: 1.2em;
+  margin-top: 6px;
   color: var(--accent-soft);
-  font-size: 0.76rem;
+  font-size: 0.72rem;
 }
 
 .lib__grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(116px, 1fr));
-  gap: 10px;
-  margin-top: 14px;
+  grid-template-columns: repeat(auto-fill, minmax(clamp(64px, 7vw, 86px), 1fr));
+  gap: 8px;
+  margin-top: 12px;
 }
 
 .pick {
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 8px 8px 10px;
+  padding: 5px;
   border: 1px solid transparent;
   border-radius: 8px;
   background: rgba(7, 6, 11, 0.45);
@@ -286,30 +323,30 @@
 }
 
 .pick__name {
-  display: block;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
   overflow: hidden;
-  color: var(--muted);
-  font-size: 0.65rem;
-  line-height: 1.35;
-  letter-spacing: 0.01em;
+  clip: rect(0 0 0 0);
   white-space: nowrap;
-  text-overflow: ellipsis;
-  transition: color .25s;
+  border: 0;
 }
 
 .pick__check {
   position: absolute;
-  top: 12px;
-  right: 12px;
+  top: 7px;
+  right: 7px;
   display: grid;
   place-items: center;
-  width: 20px;
-  height: 20px;
+  width: 17px;
+  height: 17px;
   border: 1px solid rgba(255, 255, 255, 0.22);
   border-radius: 50%;
   background: rgba(7, 6, 11, 0.65);
   color: #fff;
-  font-size: 0.6rem;
+  font-size: 0.55rem;
   opacity: 0;
   transform: scale(0.7);
   transition: opacity .2s, transform .2s var(--ease), background .2s;
@@ -331,18 +368,18 @@
 .pick.is-selected .pick__name { color: var(--text); }
 
 .lib__empty {
-  margin-top: 20px;
+  margin-top: 14px;
   color: var(--muted);
-  font-size: 0.86rem;
+  font-size: 0.84rem;
 }
 
 .lib__hint {
   max-width: 74ch;
-  margin-top: 20px;
-  padding-top: 16px;
+  margin-top: 14px;
+  padding-top: 12px;
   border-top: 1px solid rgba(42, 36, 56, 0.7);
   color: var(--muted);
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   line-height: 1.6;
 }
 
@@ -431,18 +468,28 @@
 }
 
 @media (max-width: 640px) {
-  .lib__grid { grid-template-columns: repeat(auto-fill, minmax(94px, 1fr)); gap: 8px; }
-  .pick { padding: 6px 6px 8px; }
-  .pick__name { font-size: 0.6rem; }
-  .lib__count { width: 100%; }
-  .lib__actions { justify-content: space-between; }
+  .lib__grid { grid-template-columns: repeat(auto-fill, minmax(62px, 1fr)); gap: 6px; }
+  .pick { padding: 4px; }
+  .pick__check { top: 5px; right: 5px; width: 15px; height: 15px; }
+  .lib__count { display: none; }
+  .lib__actions { justify-content: flex-start; }
+  .lib__search { height: 42px; }
+  .lib__presets {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin-inline: -6px;
+    padding-inline: 6px;
+    scrollbar-width: none;
+  }
+  .lib__presets::-webkit-scrollbar { display: none; }
+  .lib__presets-label { flex: none; }
+  .lib__presets .preset-btn { flex: 0 0 auto; }
   .lib__chips { margin-inline: -6px; padding-inline: 6px; }
   .shero__mini { width: 30%; max-width: 118px; }
   .segmented--three span { font-size: 0.7rem; }
 }
 
 @media (max-width: 420px) {
-  .lib__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .preset-btn { padding: 8px 11px; font-size: 0.62rem; }
 }
 
