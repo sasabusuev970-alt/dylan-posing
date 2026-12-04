@@ -34,7 +34,6 @@
   aspect-ratio: 1;
   border-radius: 50%;
   background: radial-gradient(circle, rgba(139, 92, 246, 0.45), rgba(76, 29, 149, 0.18) 55%, transparent 72%);
-  filter: blur(42px);
 }
 
 .shero__main,
@@ -44,7 +43,6 @@
   width: min(100%, 380px);
   height: auto;
   filter: drop-shadow(0 22px 48px rgba(0, 0, 0, 0.6)) drop-shadow(0 0 30px rgba(139, 92, 246, 0.28));
-  animation: sheroFloat 7s ease-in-out infinite;
 }
 
 .shero__mini {
@@ -61,14 +59,12 @@
   top: 3%;
   right: 1%;
   transform: rotate(9deg);
-  animation: sheroFloat 9s ease-in-out infinite reverse;
 }
 
 .shero__mini--two {
   bottom: 3%;
   left: 0;
   transform: rotate(-7deg);
-  animation: sheroFloat 8s ease-in-out infinite;
 }
 
 @keyframes sheroFloat {

@@ -214,13 +214,11 @@ h1, h2, h3 {
   z-index: 100;
   border-bottom: 1px solid transparent;
   background: linear-gradient(to bottom, rgba(7, 6, 11, 0.82), rgba(7, 6, 11, 0));
-  transition: background .35s, border-color .35s, box-shadow .35s, backdrop-filter .35s;
+  transition: background .35s, border-color .35s, box-shadow .35s;
 }
 
 .topbar.is-scrolled {
-  background: rgba(8, 7, 13, 0.82);
-  -webkit-backdrop-filter: blur(16px);
-  backdrop-filter: blur(16px);
+  background: rgba(8, 7, 13, 0.94);
   border-bottom-color: var(--line);
   box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
 }
@@ -381,9 +379,10 @@ body.menu-open .burger span:last-child { top: 20px; transform: rotate(-45deg); }
   height: 100%;
   object-fit: cover;
   opacity: 0.34;
-  filter: saturate(0.85) contrast(1.05);
   transform: scale(1.04);
   animation: heroDrift 22s ease-in-out infinite alternate;
+  will-change: transform;
+  backface-visibility: hidden;
 }
 
 @keyframes heroDrift {
@@ -502,9 +501,10 @@ body.menu-open .burger span:last-child { top: 20px; transform: rotate(-45deg); }
   position: absolute;
   inset: 12% 4% 10% 8%;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(139, 92, 246, 0.42), rgba(76, 29, 149, 0.12) 48%, transparent 70%);
-  filter: blur(52px);
+  background: radial-gradient(circle, rgba(139, 92, 246, 0.36), rgba(76, 29, 149, 0.1) 46%, transparent 72%);
   animation: halo 9s ease-in-out infinite alternate;
+  will-change: transform, opacity;
+  pointer-events: none;
 }
 
 @keyframes halo {
@@ -616,6 +616,7 @@ body.menu-open .burger span:last-child { top: 20px; transform: rotate(-45deg); }
   align-items: center;
   width: max-content;
   animation: ticker 34s linear infinite;
+  will-change: transform;
 }
 
 .ticker:hover .ticker__track { animation-play-state: paused; }
@@ -858,9 +859,7 @@ body.menu-open .burger span:last-child { top: 20px; transform: rotate(-45deg); }
   height: 38px;
   border: 1px solid rgba(233, 230, 241, 0.18);
   border-radius: 50%;
-  background: rgba(7, 6, 11, 0.45);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
+  background: rgba(7, 6, 11, 0.72);
   color: #fff;
 }
 
@@ -1042,9 +1041,7 @@ body.menu-open .burger span:last-child { top: 20px; transform: rotate(-45deg); }
   height: 46px;
   border: 1px solid rgba(255, 255, 255, 0.55);
   border-radius: 50%;
-  background: rgba(19, 17, 28, 0.78);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
+  background: rgba(19, 17, 28, 0.88);
   box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5), 0 0 24px rgba(139, 92, 246, 0.35);
   transform: translate(-50%, -50%);
   color: #fff;
@@ -1058,9 +1055,7 @@ body.menu-open .burger span:last-child { top: 20px; transform: rotate(-45deg); }
   padding: 6px 10px;
   border: 1px solid rgba(233, 230, 241, 0.14);
   border-radius: 999px;
-  background: rgba(7, 6, 11, 0.55);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
+  background: rgba(7, 6, 11, 0.75);
   color: #d9d4e6;
   font-size: 0.62rem;
   letter-spacing: 0.14em;
@@ -1932,9 +1927,7 @@ input[type="range"]::-moz-range-thumb {
   align-items: center;
   justify-content: center;
   padding: 60px;
-  background: rgba(4, 3, 7, 0.94);
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
+  background: rgba(4, 3, 7, 0.97);
   opacity: 0;
   visibility: hidden;
   transition: opacity .35s, visibility .35s;
@@ -2037,9 +2030,7 @@ body.has-lightbox { overflow: hidden; }
   align-items: center;
   justify-content: center;
   padding: 24px;
-  background: rgba(4, 3, 7, 0.82);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
+  background: rgba(4, 3, 7, 0.9);
   opacity: 0;
   visibility: hidden;
   transition: opacity .3s, visibility .3s;
