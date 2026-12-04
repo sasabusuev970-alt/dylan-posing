@@ -1,5 +1,5 @@
-﻿/* Dylan.Posing — service worker */
-var VERSION = 'dylan-v2';
+﻿/* Dylan.Posing — service worker (новогодняя версия) */
+var VERSION = 'dylan-ny-v2';
 var SHELL = [
   './',
   './index.html',
@@ -8,12 +8,12 @@ var SHELL = [
   './stickers/index.html',
   './css/home.css',
   './css/style.css',
-  './css/protect.css',
+  './css/newyear.css',
   './stickers/css/stickers.css',
   './js/main.js',
   './js/gallery.js',
   './js/ticker.js',
-  './js/protect.js',
+  './js/newyear.js',
   './stickers/js/stickers.js',
   './manifest.webmanifest',
   './favicon.ico',

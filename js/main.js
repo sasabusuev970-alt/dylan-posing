@@ -136,12 +136,12 @@
   var shownCountEl = $('#shown-count');
   var totalCountEl = $('#total-count');
   var toggleBtn = $('#portfolio-toggle');
-  var allWorks = [];           // все загруженные работы
-  var visibleWorks = [];       // работы после фильтра
-  var displayedWorks = [];     // работы, реально в DOM
+  var allWorks = [];
+  var visibleWorks = [];
+  var displayedWorks = [];
   var activeFilter = 'all';
-  var worksPerPage = 10;       // сколько показывать за раз
-  var isCollapsed = false;     // свернуто ли портфолио
+  var worksPerPage = 10;
+  var isCollapsed = false;
 
   function imageUrl(file, full) {
     var useSmall = !full || (window.matchMedia('(max-width: 720px)').matches);
@@ -192,7 +192,6 @@
     img.decoding = 'async';
     img.draggable = false;
 
-    // Всегда видимые теги поверх картинки
     var tagsWrap = document.createElement('div');
     tagsWrap.className = 'work__tags';
     tagsWrap.innerHTML = renderTags(work.tags);
@@ -258,7 +257,6 @@
       if (activeFilter === 'all') return true;
       return work.tags.includes(activeFilter);
     });
-    // Сброс к первой странице при смене фильтра
     displayedWorks = visibleWorks.slice(0, worksPerPage);
     renderWorks(displayedWorks, false);
     if (worksEl) {
@@ -297,7 +295,6 @@
     }
   }
 
-  // Инициализация фильтров
   (function initFilters() {
     var box = $('#portfolio-filter');
     if (!box) return;
@@ -315,17 +312,14 @@
     });
   })();
 
-  // Toggle portfolio
   if (toggleBtn) {
     toggleBtn.addEventListener('click', togglePortfolio);
   }
 
-  // Load More
   if (loadMoreBtn) {
     loadMoreBtn.addEventListener('click', function () {
       loadMoreBtn.classList.add('is-loading');
       loadMoreBtn.querySelector('.loadmore-text').textContent = 'Загрузка...';
-      // Имитация задержки для UX
       setTimeout(function () {
         loadMore();
         loadMoreBtn.classList.remove('is-loading');
@@ -334,10 +328,8 @@
     });
   }
 
-  // Загрузка данных
   if (worksEl) {
     var gallery = Array.isArray(window.DYLAN_GALLERY) ? window.DYLAN_GALLERY : PORTFOLIO_FALLBACK;
-    // Нормализация: поддерживаем и старый формат (строки), и новый (объекты)
     allWorks = gallery.map(function (item, i) {
       if (typeof item === 'string') {
         return { file: item.replace(/\.jpe?g$/i, '.webp'), tags: ['single'], originalIndex: i };
@@ -364,7 +356,6 @@
 
   function openLightbox(index) {
     if (!lightbox || !lightboxImg) return;
-    // index — это индекс в displayedWorks, получаем реальную работу
     var work = displayedWorks[index];
     if (!work) return;
     lightboxFiles = displayedWorks.map(function (w) { return w.file; });
@@ -390,7 +381,6 @@
   function showSlide() {
     if (!lightboxImg || !lightboxFiles.length) return;
     var file = lightboxFiles[lightboxIndex];
-    lightbox.classList.toggle('is-stages', lightboxMode === 'stages');
     lightboxImg.src = lightboxMode === 'stages' ? file : imageUrl(file, true);
     lightboxImg.alt = lightboxMode === 'stages'
       ? 'Этап разработки ' + (lightboxIndex + 1)
@@ -433,7 +423,6 @@
       if (touchX === null) return;
       var dx = e.changedTouches[0].clientX - touchX;
       var dy = e.changedTouches[0].clientY - touchY;
-      // Если свайп больше по горизонтали — предотвращаем скролл страницы
       if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 10) {
         e.preventDefault();
       }
@@ -578,7 +567,6 @@
       range.classList.remove('is-dragging');
     }
 
-    // События на stage (основной слой) — range теперь pointer-events: none
     stage.addEventListener('pointerdown', function (e) { startDrag(e, stage); });
     stage.addEventListener('pointermove', moveDrag);
     stage.addEventListener('pointerup', endDrag);
@@ -588,9 +576,10 @@
   })();
 
   /* ---------- Заказ ---------- */
-  var PEOPLE_PRICES = { 1: 100, 2: 110, 3: 120, 4: 130, 5: 140, 6: 150 };
   var PROPS_PER_PERSON = 2;
-  var PROPS_PRICE = 5;
+  var PROPS_PRICE = 3;
+  var SOLO_PRICE = 50;
+  var PERSON_STEP = 10;
   var ROBUX_RATE = 1;
   var STORAGE_KEY = 'dylanOrderData_v2';
   var LAST_ORDER_KEY = 'dylanLastOrder_v1';
@@ -633,7 +622,7 @@
   }
 
   function basePrice(people) {
-    return people === 1 ? 100 : 110 + (people - 2) * 10;
+    return SOLO_PRICE + (people - 1) * PERSON_STEP;
   }
 
   function currentPeople() {
@@ -708,9 +697,9 @@
 
     var peopleHint = $('#people-hint');
     if (peopleHint) {
-      peopleHint.textContent = 'Соло — ' + toCurrency(100) + ' ' + label +
-        ' · Пара — ' + toCurrency(110) + ' ' + label +
-        ' · далее +' + toCurrency(10) + ' ' + label + ' за человека.';
+      peopleHint.textContent = 'Соло — ' + toCurrency(SOLO_PRICE) + ' ' + label +
+        ' · Пара — ' + toCurrency(SOLO_PRICE + PERSON_STEP) + ' ' + label +
+        ' · далее +' + toCurrency(PERSON_STEP) + ' ' + label + ' за человека.';
     }
   }
 

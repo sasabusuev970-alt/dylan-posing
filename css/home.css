@@ -3,15 +3,15 @@
    ========================================================= */
 
 :root {
-  --bg: #07060b;
-  --surface: #13111c;
-  --surface-2: #1a1726;
-  --line: #2a2438;
-  --text: #e9e6f1;
-  --muted: #9a94ad;
-  --accent: #8b5cf6;
-  --accent-soft: #c4b5fd;
-  --accent-dark: #4c1d95;
+  --bg: #050a12;
+  --surface: #0b1924;
+  --surface-2: #112432;
+  --line: #1b3547;
+  --text: #e6f3fa;
+  --muted: #8ea9b8;
+  --accent: #00bfff;
+  --accent-soft: #b3ecff;
+  --accent-dark: #0b5a6b;
   --font-head: 'Cinzel', 'Playfair Display', Georgia, serif;
   --font-body: 'Inter', 'Segoe UI', system-ui, sans-serif;
   --ease: cubic-bezier(.22, .61, .36, 1);
@@ -37,7 +37,7 @@ body.home {
   text-rendering: optimizeLegibility;
 }
 
-/* фон: фото + фиолетовые пятна */
+/* фон: фото + ледяные пятна */
 body.home::before {
   content: "";
   position: fixed;
@@ -45,8 +45,8 @@ body.home::before {
   z-index: 0;
   pointer-events: none;
   background:
-    radial-gradient(circle at 12% 0%, rgba(76, 29, 149, 0.55), transparent 46%),
-    radial-gradient(circle at 92% 100%, rgba(139, 92, 246, 0.22), transparent 52%),
+    radial-gradient(circle at 12% 0%, rgba(42, 141, 156, 0.55), transparent 46%),
+    radial-gradient(circle at 92% 100%, rgba(0, 191, 255, 0.22), transparent 52%),
     url("../hero-bg.webp") center / cover no-repeat;
   opacity: 0.38;
   filter: saturate(0.85);
@@ -59,7 +59,7 @@ body.home::after {
   z-index: 0;
   pointer-events: none;
   background:
-    linear-gradient(180deg, rgba(7, 6, 11, 0.84) 0%, rgba(7, 6, 11, 0.72) 45%, rgba(7, 6, 11, 0.95) 100%),
+    linear-gradient(180deg, rgba(5, 10, 18, 0.84) 0%, rgba(5, 10, 18, 0.72) 45%, rgba(5, 10, 18, 0.95) 100%),
     repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.022) 0 1px, transparent 1px 120px);
 }
 
@@ -138,7 +138,7 @@ body.home::after {
   width: 26px;
   height: 1px;
   background: var(--accent);
-  box-shadow: 0 0 10px rgba(139, 92, 246, 0.8);
+  box-shadow: 0 0 10px rgba(0, 191, 255, 0.8);
 }
 
 .home-title {
@@ -153,8 +153,8 @@ body.home::after {
   display: block;
   font-style: normal;
   color: transparent;
-  -webkit-text-stroke: 1px rgba(233, 230, 241, 0.5);
-  text-stroke: 1px rgba(233, 230, 241, 0.5);
+  -webkit-text-stroke: 1px rgba(230, 243, 250, 0.5);
+  text-stroke: 1px rgba(230, 243, 250, 0.5);
 }
 
 .home-lead {
@@ -207,8 +207,8 @@ body.home::after {
   inset: 0;
   z-index: -1;
   background:
-    linear-gradient(180deg, rgba(7, 6, 11, 0.6) 0%, rgba(7, 6, 11, 0.15) 42%, rgba(7, 6, 11, 0.94) 100%),
-    linear-gradient(90deg, rgba(7, 6, 11, 0.5), transparent 60%);
+    linear-gradient(180deg, rgba(5, 10, 18, 0.6) 0%, rgba(5, 10, 18, 0.15) 42%, rgba(5, 10, 18, 0.94) 100%),
+    linear-gradient(90deg, rgba(5, 10, 18, 0.5), transparent 60%);
   transition: opacity .5s;
 }
 
@@ -223,7 +223,7 @@ body.home::after {
   font-family: var(--font-head);
   font-size: 0.82rem;
   letter-spacing: 0.2em;
-  color: rgba(233, 230, 241, 0.72);
+  color: rgba(230, 243, 250, 0.72);
   text-shadow: 0 1px 14px rgba(0, 0, 0, 0.8);
 }
 
@@ -231,11 +231,13 @@ body.home::after {
   padding: 5px 12px;
   border: 1px solid rgba(255, 255, 255, 0.18);
   border-radius: 999px;
-  background: rgba(7, 6, 11, 0.55);
+  background: rgba(5, 10, 18, 0.35);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
   font-size: 0.62rem;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: rgba(233, 230, 241, 0.72);
+  color: rgba(230, 243, 250, 0.72);
 }
 
 .gate__body {
@@ -254,7 +256,7 @@ body.home::after {
 }
 
 .gate__desc {
-  color: rgba(233, 230, 241, 0.72);
+  color: rgba(230, 243, 250, 0.72);
   font-size: clamp(0.84rem, 1vw, 0.94rem);
   line-height: 1.65;
 }
@@ -288,8 +290,8 @@ body.home::after {
 
 .gate:hover,
 .gate:focus-visible {
-  border-color: rgba(139, 92, 246, 0.55);
-  box-shadow: 0 40px 80px -50px rgba(139, 92, 246, 0.75), 0 0 0 1px rgba(139, 92, 246, 0.12) inset;
+  border-color: rgba(0, 191, 255, 0.55);
+  box-shadow: 0 40px 80px -50px rgba(0, 191, 255, 0.75), 0 0 0 1px rgba(0, 191, 255, 0.12) inset;
 }
 
 .gate:hover .gate__img,
@@ -300,11 +302,11 @@ body.home::after {
 
 .gate:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
-/* карточка стикеров: прозрачный стикер на фиолетовом свечении */
+/* карточка стикеров: прозрачный стикер на ледяном свечении */
 .gate--stickers {
   background:
-    radial-gradient(ellipse at 78% 18%, rgba(139, 92, 246, 0.35), transparent 58%),
-    linear-gradient(160deg, #171125 0%, #0d0b14 60%, #07060b 100%);
+    radial-gradient(ellipse at 78% 18%, rgba(0, 191, 255, 0.35), transparent 58%),
+    linear-gradient(160deg, #102230 0%, #0a1620 60%, #050a12 100%);
 }
 
 .gate--stickers .gate__img {
@@ -314,15 +316,16 @@ body.home::after {
   max-width: 62%;
   opacity: 1;
   object-fit: contain;
-  filter: drop-shadow(0 18px 40px rgba(0, 0, 0, 0.55)) drop-shadow(0 0 26px rgba(139, 92, 246, 0.3));
+  filter: drop-shadow(0 18px 40px rgba(0, 0, 0, 0.55)) drop-shadow(0 0 26px rgba(0, 191, 255, 0.3));
+  animation: gateFloat 7s ease-in-out infinite;
 }
 
 .gate--stickers .gate__tag { display: none; }
 
 .gate--stickers .gate__shade {
   background:
-    linear-gradient(180deg, rgba(7, 6, 11, 0.15) 0%, rgba(7, 6, 11, 0) 40%, rgba(7, 6, 11, 0.92) 100%),
-    radial-gradient(circle at 20% 100%, rgba(76, 29, 149, 0.35), transparent 60%);
+    linear-gradient(180deg, rgba(5, 10, 18, 0.15) 0%, rgba(5, 10, 18, 0) 40%, rgba(5, 10, 18, 0.92) 100%),
+    radial-gradient(circle at 20% 100%, rgba(42, 141, 156, 0.35), transparent 60%);
 }
 
 .gate--stickers:hover .gate__img { transform: scale(1.03) rotate(-1.5deg); }
@@ -368,7 +371,7 @@ body.home::after {
   width: min(1360px, 100% - clamp(32px, 8vw, 96px));
   margin-inline: auto;
   padding: 0 0 20px;
-  color: #625c70;
+  color: #4f6878;
   font-size: 0.68rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;

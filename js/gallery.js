@@ -12,7 +12,7 @@ window.DYLAN_GALLERY = [
   { file: '1.webp', tags: ['single'] }
 ];
 
-/* Дополнительные работы для Load More (будут подгружаться по кнопке) */
+/* Дополнительные работы для Load More */
 window.DYLAN_GALLERY_MORE = [
   { file: '11.webp', tags: ['single', 'metal'] },
   { file: '12.webp', tags: ['pair'] },
