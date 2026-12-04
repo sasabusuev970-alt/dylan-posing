@@ -772,11 +772,113 @@
     }
   }
 
-  function loadForm() {
+  function clearForm() {
     if (!form) return;
-    var data = readStored(STORAGE_KEY);
-    if (!data) return;
-    applyFormData(data);
+    $$('input[type="text"], textarea', form).forEach(function (field) { field.value = ''; });
+    if (peopleInput) peopleInput.value = '1';
+    if (peopleOutput) peopleOutput.textContent = '1';
+    var rub = $('input[name="currency"][value="rub"]', form);
+    if (rub) rub.checked = true;
+    var nonmetal = $('input[name="body_type"][value="nonmetal"]', form);
+    if (nonmetal) nonmetal.checked = true;
+    try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+    updateAll(0);
+    hideError();
+    if (resultBox) resultBox.hidden = true;
+    if (resultText) resultText.textContent = '';
+    $$('.is-valid, .is-invalid', form).forEach(function (el) { el.classList.remove('is-valid', 'is-invalid'); });
+    $$('.field-hint', form).forEach(function (el) { el.remove(); });
+  }
+
+  /* ===== РЕАЛЬНОЕ ВРЕМЯ ВАЛИДАЦИЯ ===== */
+  function validateAll() {
+    if (validationTimer) clearTimeout(validationTimer);
+    validationTimer = setTimeout(runValidation, 150);
+  }
+
+  function runValidation() {
+    if (!form) return;
+
+    var nickname = $('#nickname').value.trim();
+    var bgDesc = $('#bg_desc').value.trim();
+    var poseDesc = $('#pose_desc').value.trim();
+
+    validateField('#nickname', function () {
+      if (!nickname) return { valid: false, message: 'Укажите ник или ссылку на профиль Roblox' };
+      if (nickname.length < 2) return { valid: false, message: 'Слишком короткий ник' };
+      if (/roblox\.com\/users\/\d+/i.test(nickname) || /^https?:\/\//i.test(nickname)) {
+        return { valid: true, message: 'Ссылка на профиль принята' };
+      }
+      if (!/^[a-z0-9_]{3,20}$/i.test(nickname)) {
+        return { valid: false, message: 'Ник: 3-20 символов, только буквы, цифры, _' };
+      }
+      return { valid: true, message: 'Ник принят' };
+    });
+
+    validateField('#bg_desc', function () {
+      if (!bgDesc) return { valid: false, message: 'Опишите идею фона или нажмите «На ваше усмотрение»' };
+      if (bgDesc.length < 5) return { valid: false, message: 'Слишком коротко — добавьте деталей' };
+      return { valid: true, message: 'Хорошо, ' + bgDesc.length + ' симв.' };
+    });
+
+    validateField('#pose_desc', function () {
+      if (!poseDesc) return { valid: false, message: 'Опишите идею позы или нажмите «На ваше усмотрение»' };
+      if (poseDesc.length < 5) return { valid: false, message: 'Слишком коротко — добавьте деталей' };
+      return { valid: true, message: 'Хорошо, ' + poseDesc.length + ' симв.' };
+    });
+
+    validateField('#wishes', function () {
+      var val = $('#wishes').value.trim();
+      if (!val) return { valid: true, message: 'Необязательно', optional: true };
+      return { valid: true, message: val.length + ' симв.' };
+    });
+
+    var propsCount = currentProps();
+    if (propsCount > 0) {
+      validateField('#props', function () {
+        var val = $('#props').value.trim();
+        if (!val) return { valid: false, message: 'Укажите, какие предметы в руках' };
+        return { valid: true, message: 'Принято' };
+      });
+    } else {
+      clearValidation('#props');
+    }
+  }
+
+  function validateField(selector, validator) {
+    var field = $(selector, form);
+    if (!field) return;
+    var wrapper = field.closest('.field');
+    var hint = wrapper ? wrapper.querySelector('.field-hint') : null;
+
+    var result = validator();
+    var isValid = result.valid;
+
+    field.classList.toggle('is-valid', isValid && field.value.trim());
+    field.classList.toggle('is-invalid', !isValid && field.value.trim());
+
+    if (!hint) {
+      hint = document.createElement('p');
+      hint.className = 'field-hint';
+      wrapper.appendChild(hint);
+    }
+    hint.textContent = result.message;
+    hint.style.color = isValid ? 'var(--ok)' : 'var(--err)';
+    if (result.optional) hint.style.color = 'var(--muted)';
+
+    field.setAttribute('aria-invalid', isValid ? 'false' : 'true');
+    if (!hint.id) hint.id = selector.slice(1) + '-hint';
+    field.setAttribute('aria-describedby', hint.id);
+  }
+
+  function clearValidation(selector) {
+    var field = $(selector, form);
+    if (!field) return;
+    field.classList.remove('is-valid', 'is-invalid');
+    var hint = field.closest('.field')?.querySelector('.field-hint');
+    if (hint) hint.remove();
+    field.removeAttribute('aria-invalid');
+    field.removeAttribute('aria-describedby');
   }
 
   function showError(message, field) {
@@ -787,7 +889,7 @@
     if (field) {
       field.classList.add('is-invalid');
       field.focus({ preventScroll: false });
-      window.setTimeout(function () { field.classList.remove('is-invalid'); }, 2200);
+      setTimeout(function () { field.classList.remove('is-invalid'); }, 2200);
     }
   }
 
@@ -796,6 +898,26 @@
       formError.hidden = true;
       formError.textContent = '';
     }
+  }
+
+  /* ===== СЧЁТЧИКИ СИМВОЛОВ ===== */
+  function addCharCounters() {
+    $$('textarea[data-max]', form).forEach(function (ta) {
+      var max = parseInt(ta.getAttribute('data-max') || '500', 10);
+      var counter = document.createElement('div');
+      counter.className = 'char-counter';
+      counter.setAttribute('aria-live', 'polite');
+      ta.parentNode.appendChild(counter);
+
+      function update() {
+        var len = ta.value.length;
+        counter.textContent = len + ' / ' + max;
+        counter.style.color = len > max * 0.9 ? 'var(--warn)' : len > max ? 'var(--err)' : 'var(--muted)';
+        ta.classList.toggle('is-over', len > max);
+      }
+      ta.addEventListener('input', update);
+      update();
+    });
   }
 
   function generateOrder() {
@@ -814,6 +936,7 @@
     if (!nickname) return showError('Укажите ник или ссылку на профиль Roblox.', $('#nickname'));
     if (!bgDesc) return showError('Опишите идею фона — или нажмите «На ваше усмотрение».', $('#bg_desc'));
     if (!poseDesc) return showError('Опишите идею позы — или нажмите «На ваше усмотрение».', $('#pose_desc'));
+    if (propsCount > 0 && !props) return showError('Укажите, какие предметы в руках.', $('#props'));
 
     var isRobux = currency() === 'robux';
     var total = toCurrency(totalRub());
@@ -882,25 +1005,12 @@
     }
   }
 
-  function clearForm() {
-    if (!form) return;
-    $$('input[type="text"], textarea', form).forEach(function (field) { field.value = ''; });
-    if (peopleInput) peopleInput.value = '1';
-    var rub = $('input[name="currency"][value="rub"]', form);
-    if (rub) rub.checked = true;
-    var nonmetal = $('input[name="body_type"][value="nonmetal"]', form);
-    if (nonmetal) nonmetal.checked = true;
-    try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
-    updateAll(0);
-    hideError();
-    if (resultBox) resultBox.hidden = true;
-    if (resultText) resultText.textContent = '';
-  }
-
+  /* ===== INIT ===== */
   if (form && peopleInput) {
     loadForm();
     updateAll();
     syncRepeatButton();
+    addCharCounters();
 
     var repeat = $('#repeat-order');
     if (repeat) {
@@ -916,33 +1026,55 @@
     }
 
     peopleInput.addEventListener('input', function () {
+      if (peopleOutput) peopleOutput.textContent = currentPeople();
       var max = currentPeople() * PROPS_PER_PERSON;
       updateAll(Math.min(currentProps(), max));
-      saveForm();
+      saveFormDebounced();
+      validateAll();
     });
 
     $$('input[name="currency"]', form).forEach(function (radio) {
       radio.addEventListener('change', function () {
         updateAll();
-        saveForm();
+        saveFormDebounced();
       });
     });
 
     $$('input[name="body_type"]', form).forEach(function (radio) {
-      radio.addEventListener('change', saveForm);
+      radio.addEventListener('change', function () {
+        saveFormDebounced();
+      });
     });
 
     if (propsSelect) {
       propsSelect.addEventListener('change', function () {
+        if (propsOutput) propsOutput.textContent = currentProps();
         updateAll();
-        if (propsGroup) propsGroup.hidden = currentProps() === 0;
-        saveForm();
+        saveFormDebounced();
+        validateAll();
       });
     }
 
-    $$('input[type="text"], textarea, select', form).forEach(function (field) {
-      field.addEventListener('input', saveForm);
-      field.addEventListener('change', saveForm);
+    $$('input[type="text"], textarea', form).forEach(function (field) {
+      field.addEventListener('input', function () {
+        saveFormDebounced();
+        validateAll();
+      });
+      field.addEventListener('blur', function () {
+        validateAll();
+      });
+    });
+
+    $$('.chip[data-fill]', form).forEach(function (chip) {
+      chip.addEventListener('click', function () {
+        var target = document.getElementById(chip.getAttribute('data-target'));
+        var fill = chip.getAttribute('data-fill');
+        if (target && fill) {
+          target.value = fill;
+          target.dispatchEvent(new Event('input', { bubbles: true }));
+          target.focus();
+        }
+      });
     });
 
     var generate = $('#generate');

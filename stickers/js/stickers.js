@@ -585,6 +585,11 @@
   syncHero();
 
   /* ---------- Ошибка формы ---------- */
+  var SAVE_DEBOUNCE_MS = 400;
+  var STORAGE_KEY = 'dylanStickerForm_v1';
+  var saveTimer = null;
+  var validationTimer = null;
+
   function showError(message, field) {
     var box = $('#sticker-error');
     if (box) {
@@ -599,6 +604,152 @@
       field.classList.toggle('is-invalid', !!message);
       if (message) field.focus();
     }
+  }
+
+  function saveFormDebounced() {
+    if (saveTimer) clearTimeout(saveTimer);
+    saveTimer = setTimeout(saveForm, SAVE_DEBOUNCE_MS);
+  }
+
+  function saveForm() {
+    var form = $('#sticker-form');
+    if (!form) return;
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(collectForm()));
+    } catch (e) {}
+  }
+
+  function collectForm() {
+    var form = $('#sticker-form');
+    if (!form) return {};
+    var heroValue = ($('input[name="s_hero"]:checked', form) || {}).value || 'аватар Roblox';
+    return {
+      hero: heroValue,
+      nick: ($('#s_roblox_nick', form) || {}).value || '',
+      count: count(),
+      places: places(),
+      currency: currency(),
+      wishes: ($('#s_wishes', form) || {}).value || '',
+      savedAt: new Date().toISOString()
+    };
+  }
+
+  function applyFormData(data) {
+    var form = $('#sticker-form');
+    if (!form || !data) return;
+
+    var hero = $('input[name="s_hero"][value="' + (data.hero || 'аватар Roblox') + '"]', form);
+    if (hero) hero.checked = true;
+
+    var nick = $('#s_roblox_nick', form);
+    if (nick && data.nick) nick.value = data.nick;
+
+    if (typeof data.count === 'number') setCount(data.count);
+
+    $$('input[name="s_place"]', form).forEach(function (el) {
+      el.checked = (data.places || []).indexOf(el.value) !== -1;
+    });
+
+    var cur = $('input[name="s_currency"][value="' + (data.currency || 'rub') + '"]', form);
+    if (cur) cur.checked = true;
+
+    var wishes = $('#s_wishes', form);
+    if (wishes && data.wishes) wishes.value = data.wishes;
+
+    syncHero();
+    updateSummary();
+  }
+
+  function loadForm() {
+    try {
+      var data = JSON.parse(localStorage.getItem(STORAGE_KEY));
+      if (data) applyFormData(data);
+    } catch (e) {}
+  }
+
+  function validateAll() {
+    if (validationTimer) clearTimeout(validationTimer);
+    validationTimer = setTimeout(runValidation, 150);
+  }
+
+  function runValidation() {
+    var form = $('#sticker-form');
+    if (!form) return;
+
+    var heroValue = ($('input[name="s_hero"]:checked', form) || {}).value || 'аватар Roblox';
+    var isAvatar = heroValue === 'аватар Roblox';
+    var nickEl = $('#s_roblox_nick', form);
+    var nick = nickEl ? nickEl.value.trim() : '';
+    var wishesEl = $('#s_wishes', form);
+    var wishes = wishesEl ? wishesEl.value.trim() : '';
+
+    if (isAvatar) {
+      validateField(nickEl, function () {
+        if (!nick) return { valid: false, message: 'Напишите ник в Roblox — по нему я найду ваш аватар' };
+        if (nick.length < 2) return { valid: false, message: 'Слишком короткий ник' };
+        return { valid: true, message: 'Ник принят' };
+      });
+    } else {
+      clearValidation(nickEl);
+    }
+
+    validateField(wishesEl, function () {
+      if (!wishes) return { valid: true, message: 'Необязательно', optional: true };
+      return { valid: true, message: wishes.length + ' симв.' };
+    });
+  }
+
+  function validateField(field, validator) {
+    if (!field) return;
+    var wrapper = field.closest('.field');
+    var hint = wrapper ? wrapper.querySelector('.field-hint') : null;
+
+    var result = validator();
+    var isValid = result.valid;
+
+    field.classList.toggle('is-valid', isValid && field.value.trim());
+    field.classList.toggle('is-invalid', !isValid && field.value.trim());
+
+    if (!hint) {
+      hint = document.createElement('p');
+      hint.className = 'field-hint';
+      wrapper.appendChild(hint);
+    }
+    hint.textContent = result.message;
+    hint.style.color = isValid ? 'var(--ok)' : 'var(--err)';
+    if (result.optional) hint.style.color = 'var(--muted)';
+
+    field.setAttribute('aria-invalid', isValid ? 'false' : 'true');
+    if (!hint.id) hint.id = field.id + '-hint';
+    field.setAttribute('aria-describedby', hint.id);
+  }
+
+  function clearValidation(field) {
+    if (!field) return;
+    field.classList.remove('is-valid', 'is-invalid');
+    var hint = field.closest('.field')?.querySelector('.field-hint');
+    if (hint) hint.remove();
+    field.removeAttribute('aria-invalid');
+    field.removeAttribute('aria-describedby');
+  }
+
+  function addCharCounters() {
+    $$('textarea[data-max]', $('#sticker-form')).forEach(function (ta) {
+      var max = parseInt(ta.getAttribute('data-max') || '500', 10);
+      var counter = document.createElement('div');
+      counter.className = 'char-counter';
+      counter.setAttribute('aria-live', 'polite');
+      ta.parentNode.appendChild(counter);
+
+      function update() {
+        var len = ta.value.length;
+        counter.textContent = len + ' / ' + max;
+        counter.style.color = len > max * 0.9 ? 'var(--warn)' : len > max ? 'var(--err)' : 'var(--muted)';
+        ta.classList.toggle('is-over', len > max);
+      }
+      ta.addEventListener('input', update);
+      update();
+    });
   }
 
   /* ---------- Последний заказ ---------- */
@@ -745,6 +896,13 @@
   }
 
   (function initOrderButtons() {
+    var form = $('#sticker-form');
+    if (!form) return;
+
+    loadForm();
+    addCharCounters();
+    syncRepeat();
+
     var gen = $('#sticker-generate');
     if (gen) gen.addEventListener('click', generateOrder);
 
@@ -755,11 +913,9 @@
         var result = $('#sticker-result');
         if (result) result.hidden = true;
         showError('');
-        var form = $('#sticker-form');
-        if (form) form.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+        form.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
       });
     }
-    syncRepeat();
 
     var copy = $('#sticker-copy');
     if (copy) {
@@ -779,15 +935,12 @@
 
     var reset = $('#sticker-reset');
     if (reset) reset.addEventListener('click', function () {
-      var form = $('#sticker-form');
-      if (form) {
-        $$('input[type="text"], textarea', form).forEach(function (el) { el.value = ''; });
-        $$('input[type="checkbox"]', form).forEach(function (el) { el.checked = el.value === 'Telegram'; });
-        var rub = $('input[name="s_currency"][value="rub"]', form);
-        if (rub) rub.checked = true;
-        var avatar = $('input[name="s_hero"][value="аватар Roblox"]', form);
-        if (avatar) avatar.checked = true;
-      }
+      $$('input[type="text"], textarea', form).forEach(function (el) { el.value = ''; });
+      $$('input[type="checkbox"]', form).forEach(function (el) { el.checked = el.value === 'Telegram'; });
+      var rub = $('input[name="s_currency"][value="rub"]', form);
+      if (rub) rub.checked = true;
+      var avatar = $('input[name="s_hero"][value="аватар Roblox"]', form);
+      if (avatar) avatar.checked = true;
 
       setCount(10);
       var out = $('#s_count-output');
@@ -810,7 +963,43 @@
 
       updateSummary();
       window.scrollTo({ top: $('#order').offsetTop - 80, behavior: reduced ? 'auto' : 'smooth' });
+
+      // Сброс валидации
+      $$('.is-valid, .is-invalid', form).forEach(function (el) { el.classList.remove('is-valid', 'is-invalid'); });
+      $$('.field-hint', form).forEach(function (el) { el.remove(); });
+      try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
     });
+
+    // Автосохранение при изменениях
+    $$('input[type="text"], textarea', form).forEach(function (field) {
+      field.addEventListener('input', function () {
+        saveFormDebounced();
+        validateAll();
+      });
+      field.addEventListener('blur', validateAll);
+    });
+
+    $$('input[type="radio"], input[type="checkbox"]', form).forEach(function (field) {
+      field.addEventListener('change', saveFormDebounced);
+    });
+
+    // Число стикеров
+    var countEl = $('#s_count');
+    if (countEl) {
+      countEl.addEventListener('input', function () {
+        saveFormDebounced();
+      });
+    }
+
+    // Выбор эмоций
+    var gridEl = grid();
+    if (gridEl) {
+      gridEl.addEventListener('click', function (e) {
+        if (e.target.classList.contains('pick')) {
+          saveFormDebounced();
+        }
+      });
+    }
   })();
 
   function fallbackCopy(text, done) {
