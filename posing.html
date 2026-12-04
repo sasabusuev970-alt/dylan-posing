@@ -160,11 +160,26 @@
           <button type="button" class="filter is-active" data-filter="all" role="tab" aria-selected="true">Все</button>
           <button type="button" class="filter" data-filter="single" role="tab" aria-selected="false">Одиночные</button>
           <button type="button" class="filter" data-filter="pair" role="tab" aria-selected="false">Парные</button>
+          <button type="button" class="filter" data-filter="metal" role="tab" aria-selected="false">Металл</button>
         </div>
-        <span class="portfolio-count" id="portfolio-count">10 работ</span>
+        <div class="portfolio-actions">
+          <button type="button" class="btn btn--ghost btn--small" id="portfolio-toggle" aria-expanded="true" aria-controls="works">
+            <span class="toggle-icon" aria-hidden="true">▼</span>
+            <span class="toggle-text">Скрыть портфолио</span>
+          </button>
+          <span class="portfolio-count" id="portfolio-count">10 работ</span>
+        </div>
       </div>
 
       <div class="works" id="works" aria-live="polite"></div>
+
+      <div class="portfolio-loadmore" id="portfolio-loadmore" hidden>
+        <button type="button" class="btn btn--primary" id="load-more-btn">
+          <span class="loadmore-text">Загрузить ещё</span>
+          <span class="loadmore-spinner" aria-hidden="true"></span>
+        </button>
+        <p class="loadmore-hint">Показано <span id="shown-count">10</span> из <span id="total-count">10</span> работ</p>
+      </div>
     </div>
   </section>
 

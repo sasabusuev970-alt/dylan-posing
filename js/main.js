@@ -116,25 +116,32 @@
   /* ---------- Портфолио ---------- */
   var PORTFOLIO_FOLDER = 'portfolio/';
   var PORTFOLIO_SMALL = PORTFOLIO_FOLDER + 'sm/';
-  var PORTFOLIO_FALLBACK = ['10.jpg', '9.jpg', '8.jpg', '7.jpg', '6.jpg', '5.jpg', '4.jpg', '3.jpg', '2.jpg', '1.jpg'];
-  var PORTFOLIO_TAGS = {
-    '10.jpg': 'single',
-    '1.jpg': 'pair',
-    '4.jpg': 'pair',
-    '2.jpg': 'single',
-    '3.jpg': 'single',
-    '5.jpg': 'single',
-    '6.jpg': 'single',
-    '7.jpg': 'single',
-    '8.jpg': 'single',
-    '9.jpg': 'single'
-  };
+  var PORTFOLIO_FALLBACK = [
+    { file: '10.webp', tags: ['pair', 'metal'] },
+    { file: '9.webp', tags: ['single', 'metal'] },
+    { file: '8.webp', tags: ['single'] },
+    { file: '7.webp', tags: ['single'] },
+    { file: '6.webp', tags: ['pair'] },
+    { file: '5.webp', tags: ['single'] },
+    { file: '4.webp', tags: ['pair'] },
+    { file: '3.webp', tags: ['single'] },
+    { file: '2.webp', tags: ['single'] },
+    { file: '1.webp', tags: ['single'] }
+  ];
 
   var worksEl = $('#works');
   var countEl = $('#portfolio-count');
-  var allFiles = [];
-  var visibleFiles = [];
+  var loadMoreEl = $('#portfolio-loadmore');
+  var loadMoreBtn = $('#load-more-btn');
+  var shownCountEl = $('#shown-count');
+  var totalCountEl = $('#total-count');
+  var toggleBtn = $('#portfolio-toggle');
+  var allWorks = [];           // все загруженные работы
+  var visibleWorks = [];       // работы после фильтра
+  var displayedWorks = [];     // работы, реально в DOM
   var activeFilter = 'all';
+  var worksPerPage = 10;       // сколько показывать за раз
+  var isCollapsed = false;     // свернуто ли портфолио
 
   function imageUrl(file, full) {
     var useSmall = !full || (window.matchMedia('(max-width: 720px)').matches);
@@ -149,73 +156,111 @@
   function tagLabel(tag) {
     if (tag === 'pair') return 'Пара';
     if (tag === 'single') return 'Соло';
+    if (tag === 'metal') return 'Металл';
     return 'Работа';
   }
 
-  function renderWorks(files) {
+  function tagClass(tag) {
+    if (tag === 'pair') return 'work__tag--pair';
+    if (tag === 'single') return 'work__tag--single';
+    if (tag === 'metal') return 'work__tag--metal';
+    return '';
+  }
+
+  function renderTags(tags) {
+    return tags.map(function (tag) {
+      return '<span class="work__tag ' + tagClass(tag) + '">' + tagLabel(tag) + '</span>';
+    }).join('');
+  }
+
+  function createWorkCard(work, index) {
+    var card = document.createElement('button');
+    card.type = 'button';
+    card.className = 'work';
+    card.dataset.index = index;
+    card.setAttribute('aria-label', 'Открыть работу ' + (index + 1) + ' крупнее');
+
+    var img = document.createElement('img');
+    var featured = index === 0 && window.matchMedia('(min-width: 481px)').matches;
+    img.src = imageUrl(work.file, featured);
+    img.srcset = imageSrcset(work.file);
+    img.sizes = featured
+      ? '(max-width: 720px) 100vw, 900px'
+      : '(max-width: 720px) 50vw, 420px';
+    img.alt = 'Работа Dylan.Posing — ' + work.tags.map(tagLabel).join(', ').toLowerCase();
+    img.loading = index < 3 ? 'eager' : 'lazy';
+    img.decoding = 'async';
+    img.draggable = false;
+
+    // Всегда видимые теги поверх картинки
+    var tagsWrap = document.createElement('div');
+    tagsWrap.className = 'work__tags';
+    tagsWrap.innerHTML = renderTags(work.tags);
+
+    var overlay = document.createElement('span');
+    overlay.className = 'work__overlay';
+
+    var meta = document.createElement('span');
+    meta.className = 'work__meta';
+    var action = document.createElement('span');
+    action.textContent = 'Смотреть ↗';
+    meta.appendChild(action);
+    overlay.appendChild(meta);
+
+    var num = document.createElement('span');
+    num.className = 'work__num';
+    num.textContent = (index + 1 < 10 ? '0' : '') + (index + 1);
+
+    card.appendChild(img);
+    card.appendChild(tagsWrap);
+    card.appendChild(overlay);
+    card.appendChild(num);
+
+    card.addEventListener('click', function () { openLightbox(index); });
+
+    return card;
+  }
+
+  function renderWorks(works, append) {
     if (!worksEl) return;
-    worksEl.innerHTML = '';
-    visibleFiles = files.slice();
+    if (!append) worksEl.innerHTML = '';
+    displayedWorks = works.slice();
 
-    files.forEach(function (file, i) {
-      var tag = PORTFOLIO_TAGS[file] || 'single';
-      var card = document.createElement('button');
-      card.type = 'button';
-      card.className = 'work';
-      card.setAttribute('aria-label', 'Открыть работу ' + (i + 1) + ' крупнее');
-
-      var img = document.createElement('img');
-      var featured = i === 0 && window.matchMedia('(min-width: 481px)').matches;
-      img.src = imageUrl(file, featured);
-      img.srcset = imageSrcset(file);
-      img.sizes = featured
-        ? '(max-width: 720px) 100vw, 900px'
-        : '(max-width: 720px) 50vw, 420px';
-      img.alt = 'Работа Dylan.Posing — ' + tagLabel(tag).toLowerCase();
-      img.loading = i < 3 ? 'eager' : 'lazy';
-      img.decoding = 'async';
-      img.draggable = false;
-
-      var overlay = document.createElement('span');
-      overlay.className = 'work__overlay';
-
-      var meta = document.createElement('span');
-      meta.className = 'work__meta';
-      var tagEl = document.createElement('b');
-      tagEl.textContent = tagLabel(tag);
-      var action = document.createElement('span');
-      action.textContent = 'Смотреть ↗';
-      meta.appendChild(tagEl);
-      meta.appendChild(action);
-      overlay.appendChild(meta);
-
-      var num = document.createElement('span');
-      num.className = 'work__num';
-      num.textContent = (i + 1 < 10 ? '0' : '') + (i + 1);
-
-      card.appendChild(img);
-      card.appendChild(overlay);
-      card.appendChild(num);
-
-      card.addEventListener('click', function () { openLightbox(i); });
-
+    works.forEach(function (work, i) {
+      var card = createWorkCard(work, work.originalIndex);
       worksEl.appendChild(card);
     });
 
+    updateCounters();
+    updateLoadMoreVisibility();
+  }
+
+  function updateCounters() {
     if (countEl) {
-      countEl.textContent = files.length + ' ' + (files.length === 1 ? 'работа' : files.length < 5 ? 'работы' : 'работ');
+      var total = visibleWorks.length;
+      var shown = displayedWorks.length;
+      countEl.textContent = total + ' ' + (total === 1 ? 'работа' : total < 5 ? 'работы' : 'работ');
     }
+    if (shownCountEl) shownCountEl.textContent = displayedWorks.length;
+    if (totalCountEl) totalCountEl.textContent = visibleWorks.length;
+  }
+
+  function updateLoadMoreVisibility() {
+    if (!loadMoreEl || !loadMoreBtn) return;
+    var hasMore = displayedWorks.length < visibleWorks.length;
+    loadMoreEl.hidden = !hasMore;
+    loadMoreBtn.disabled = !hasMore;
   }
 
   function applyFilter(filter) {
     activeFilter = filter || 'all';
-    var files = allFiles.filter(function (file) {
+    visibleWorks = allWorks.filter(function (work) {
       if (activeFilter === 'all') return true;
-      var tag = PORTFOLIO_TAGS[file];
-      return !tag || tag === activeFilter;
+      return work.tags.includes(activeFilter);
     });
-    if (!files.length) files = allFiles.slice();
-    renderWorks(files);
+    // Сброс к первой странице при смене фильтра
+    displayedWorks = visibleWorks.slice(0, worksPerPage);
+    renderWorks(displayedWorks, false);
     if (worksEl) {
       worksEl.classList.remove('is-filtering');
       void worksEl.offsetWidth;
@@ -223,6 +268,36 @@
     }
   }
 
+  function loadMore() {
+    var next = displayedWorks.length + worksPerPage;
+    var moreWorks = visibleWorks.slice(displayedWorks.length, next);
+    if (!moreWorks.length) return;
+    displayedWorks = displayedWorks.concat(moreWorks);
+    renderWorks(moreWorks, true);
+  }
+
+  function togglePortfolio() {
+    isCollapsed = !isCollapsed;
+    var worksSection = document.querySelector('#portfolio .works');
+    var loadMoreSection = document.querySelector('#portfolio-loadmore');
+    if (!worksSection) return;
+
+    if (isCollapsed) {
+      worksSection.style.display = 'none';
+      if (loadMoreSection) loadMoreSection.style.display = 'none';
+      toggleBtn.setAttribute('aria-expanded', 'false');
+      toggleBtn.querySelector('.toggle-icon').textContent = '▶';
+      toggleBtn.querySelector('.toggle-text').textContent = 'Показать портфолио';
+    } else {
+      worksSection.style.display = '';
+      if (loadMoreSection) loadMoreSection.style.display = '';
+      toggleBtn.setAttribute('aria-expanded', 'true');
+      toggleBtn.querySelector('.toggle-icon').textContent = '▼';
+      toggleBtn.querySelector('.toggle-text').textContent = 'Скрыть портфолио';
+    }
+  }
+
+  // Инициализация фильтров
   (function initFilters() {
     var box = $('#portfolio-filter');
     if (!box) return;
@@ -240,10 +315,40 @@
     });
   })();
 
+  // Toggle portfolio
+  if (toggleBtn) {
+    toggleBtn.addEventListener('click', togglePortfolio);
+  }
+
+  // Load More
+  if (loadMoreBtn) {
+    loadMoreBtn.addEventListener('click', function () {
+      loadMoreBtn.classList.add('is-loading');
+      loadMoreBtn.querySelector('.loadmore-text').textContent = 'Загрузка...';
+      // Имитация задержки для UX
+      setTimeout(function () {
+        loadMore();
+        loadMoreBtn.classList.remove('is-loading');
+        loadMoreBtn.querySelector('.loadmore-text').textContent = 'Загрузить ещё';
+      }, 300);
+    });
+  }
+
+  // Загрузка данных
   if (worksEl) {
     var gallery = Array.isArray(window.DYLAN_GALLERY) ? window.DYLAN_GALLERY : PORTFOLIO_FALLBACK;
-    allFiles = gallery.filter(function (f) { return typeof f === 'string' && f.trim(); });
-    if (!allFiles.length) allFiles = PORTFOLIO_FALLBACK.slice();
+    // Нормализация: поддерживаем и старый формат (строки), и новый (объекты)
+    allWorks = gallery.map(function (item, i) {
+      if (typeof item === 'string') {
+        return { file: item.replace(/\.jpe?g$/i, '.webp'), tags: ['single'], originalIndex: i };
+      }
+      return { file: item.file, tags: item.tags || ['single'], originalIndex: i };
+    });
+    if (!allWorks.length) {
+      allWorks = PORTFOLIO_FALLBACK.map(function (item, i) {
+        return { file: item.file, tags: item.tags || ['single'], originalIndex: i };
+      });
+    }
     applyFilter('all');
   }
 
@@ -259,9 +364,12 @@
 
   function openLightbox(index) {
     if (!lightbox || !lightboxImg) return;
-    lightboxFiles = visibleFiles.slice();
+    // index — это индекс в displayedWorks, получаем реальную работу
+    var work = displayedWorks[index];
+    if (!work) return;
+    lightboxFiles = displayedWorks.map(function (w) { return w.file; });
     lightboxMode = 'portfolio';
-    lightboxIndex = index;
+    lightboxIndex = displayedWorks.indexOf(work);
     showSlide();
     lightbox.classList.add('is-open');
     lightbox.setAttribute('aria-hidden', 'false');
@@ -314,14 +422,28 @@
       if (e.target === lightbox) closeLightbox();
     });
 
+    var touchY = null;
+
     lightbox.addEventListener('touchstart', function (e) {
       touchX = e.changedTouches[0].clientX;
+      touchY = e.changedTouches[0].clientY;
     }, { passive: true });
+
+    lightbox.addEventListener('touchmove', function (e) {
+      if (touchX === null) return;
+      var dx = e.changedTouches[0].clientX - touchX;
+      var dy = e.changedTouches[0].clientY - touchY;
+      // Если свайп больше по горизонтали — предотвращаем скролл страницы
+      if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 10) {
+        e.preventDefault();
+      }
+    }, { passive: false });
 
     lightbox.addEventListener('touchend', function (e) {
       if (touchX === null) return;
       var dx = e.changedTouches[0].clientX - touchX;
       touchX = null;
+      touchY = null;
       if (Math.abs(dx) > 50) stepLightbox(dx > 0 ? -1 : 1);
     }, { passive: true });
   }
