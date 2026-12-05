@@ -406,6 +406,7 @@
   (function initTexture() {
     var stage = $('#texture-stage');
     var range = $('#texture-range');
+    var drag = $('#texture-drag');
     var caption = $('#texture-caption');
     var buttons = $$('.texture__buttons .chip');
     if (!stage || !range) return;
@@ -432,6 +433,43 @@
         apply(btn.getAttribute('data-pos'), true);
       });
     });
+
+    // Full-area drag on overlay
+    if (drag) {
+      var dragging = false;
+      function clientX(e) { return e.touches ? e.touches[0].clientX : e.clientX; }
+      function start(e) {
+        dragging = true;
+        drag.setPointerCapture ? drag.setPointerCapture(e.pointerId) : null;
+        document.body.style.userSelect = 'none';
+      }
+      function move(e) {
+        if (!dragging) return;
+        var rect = stage.getBoundingClientRect();
+        var x = clientX(e) - rect.left;
+        var v = Math.max(0, Math.min(100, Math.round((x / rect.width) * 100)));
+        apply(v, false);
+      }
+      function end() {
+        dragging = false;
+        document.body.style.userSelect = '';
+      }
+      drag.addEventListener('pointerdown', start);
+      drag.addEventListener('pointermove', move);
+      drag.addEventListener('pointerup', end);
+      drag.addEventListener('pointerleave', end);
+      drag.addEventListener('pointercancel', end);
+      // Keyboard support
+      drag.addEventListener('keydown', function (e) {
+        var step = e.shiftKey ? 10 : 1;
+        var v = parseInt(range.value, 10);
+        if (e.key === 'ArrowLeft') apply(v - step, false);
+        else if (e.key === 'ArrowRight') apply(v + step, false);
+        else return;
+        e.preventDefault();
+      });
+    }
+
     apply(range.value, false);
   })();
 
@@ -657,16 +695,20 @@
         var value = chip.getAttribute('data-value') || '';
         target.value = value;
         target.classList.remove('is-invalid');
-        // Если выбрано "На ваше усмотрение" — скрываем поле
+        // Если выбрано "На ваше усмотрение" — скрываем только textarea/input и кнопку референса
         var wrapper = target.closest('.field');
+        var chipsWrap = wrapper ? wrapper.querySelector('.chips') : null;
+        var refChip = chipsWrap ? chipsWrap.querySelector('.chip[data-ref]') : null;
         if (value === 'На ваше усмотрение') {
           target.setAttribute('readonly', 'readonly');
           target.dataset.autoFilled = 'true';
-          if (wrapper) wrapper.style.display = 'none';
+          target.style.display = 'none';
+          if (refChip) refChip.style.display = 'none';
         } else {
           target.removeAttribute('readonly');
           target.dataset.autoFilled = 'false';
-          if (wrapper) wrapper.style.display = '';
+          target.style.display = '';
+          if (refChip) refChip.style.display = '';
         }
         updateCounters();
         saveDraft();

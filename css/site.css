@@ -1397,6 +1397,20 @@ h3 { font-size: 1.35rem; }
   box-shadow: 0 8px 26px rgba(0, 0, 0, .45);
   cursor: ew-resize;
 }
+
+/* Full-area drag overlay for texture slider */
+.texture__drag {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  cursor: ew-resize;
+  touch-action: none;
+}
+.texture__drag:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: -2px;
+  border-radius: 24px;
+}
 .texture__meta { max-width: 430px; }
 .texture__caption {
   font-family: var(--display);

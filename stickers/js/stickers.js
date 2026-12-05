@@ -152,6 +152,19 @@
 
   function bindPreview(img, file) {
     var animated = false;
+    var preloaded = false;
+    var preloadLink = null;
+
+    function preloadAnimation() {
+      if (preloaded) return;
+      preloaded = true;
+      preloadLink = document.createElement('link');
+      preloadLink.rel = 'preload';
+      preloadLink.as = 'image';
+      preloadLink.type = 'image/webp';
+      preloadLink.href = file;
+      document.head.appendChild(preloadLink);
+    }
 
     function play() {
       if (lastPlayer && lastPlayer !== stop) lastPlayer();
@@ -192,6 +205,17 @@
       img.addEventListener('mouseenter', play);
       img.addEventListener('mouseleave', stop);
     }
+
+    // Предзагрузка анимации когда стикер в viewport
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          preloadAnimation();
+          observer.unobserve(img);
+        }
+      });
+    }, { rootMargin: '100px' });
+    observer.observe(img);
 
     return badge;
   }
@@ -578,16 +602,15 @@
         var value = chip.getAttribute('data-fill') || '';
         target.value = value;
         target.classList.remove('is-invalid');
-        // Если выбрано "На ваше усмотрение" — скрываем поле
-        var wrapper = target.closest('.field');
+        // Если выбрано "На ваше усмотрение" — скрываем только textarea, оставляем label и все чипы
         if (value === 'На ваше усмотрение') {
           target.setAttribute('readonly', 'readonly');
           target.dataset.autoFilled = 'true';
-          if (wrapper) wrapper.style.display = 'none';
+          target.style.display = 'none';
         } else {
           target.removeAttribute('readonly');
           target.dataset.autoFilled = 'false';
-          if (wrapper) wrapper.style.display = '';
+          target.style.display = '';
         }
         saveFormDebounced();
         target.focus();
