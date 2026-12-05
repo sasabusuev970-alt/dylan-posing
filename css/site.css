@@ -1411,6 +1411,62 @@ h3 { font-size: 1.35rem; }
   outline-offset: -2px;
   border-radius: 24px;
 }
+
+/* Keyboard hint tooltip */
+.texture__drag::before {
+  content: '← → переключают · Shift+←/→ шаг 10';
+  position: absolute;
+  bottom: -2.2rem;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-size: 0.65rem;
+  color: var(--muted-2);
+  background: rgba(7, 8, 12, .9);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 4px 10px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .2s var(--ease), transform .2s var(--ease);
+  transform: translateX(-50%) translateY(4px);
+  z-index: 5;
+}
+.texture__drag:focus-visible::before,
+.texture__drag:hover::before {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* Drag pulse animation on thumb via range input when dragging */
+.texture__drag.is-dragging + .texture__range::-webkit-slider-thumb,
+.texture__drag.is-dragging + .texture__range::-moz-range-thumb {
+  animation: texturePulse 1.2s ease-in-out infinite;
+}
+@keyframes texturePulse {
+  0%, 100% { box-shadow: 0 8px 26px rgba(0, 0, 0, .45), 0 0 0 0 rgba(183, 156, 255, .6); }
+  50% { box-shadow: 0 8px 26px rgba(0, 0, 0, .45), 0 0 0 10px rgba(183, 156, 255, 0); }
+}
+
+/* Touch feedback - subtle scale on active drag */
+.texture__drag:active {
+  cursor: grabbing;
+}
+.texture__drag:active::after {
+  content: '';
+  position: absolute;
+  inset: -8px;
+  border-radius: 28px;
+  border: 2px solid var(--gold);
+  opacity: 0.3;
+  pointer-events: none;
+  animation: dragRing 1s ease-out forwards;
+}
+@keyframes dragRing {
+  from { transform: scale(1); opacity: 0.3; }
+  to { transform: scale(1.15); opacity: 0; }
+}
 .texture__meta { max-width: 430px; }
 .texture__caption {
   font-family: var(--display);
@@ -1926,9 +1982,15 @@ input[type="range"]::-moz-range-thumb {
   justify-content: space-between;
   gap: 18px;
   margin-bottom: 18px;
+  flex-wrap: wrap;
 }
 .result__head h3 { font-size: 1.6rem; }
 .result__head .kicker { margin-bottom: 8px; }
+.result__actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
 .result__text {
   max-height: 460px;
   overflow: auto;
@@ -2369,6 +2431,94 @@ body::after {
   inset: 0 0 auto 0;
   height: 1px;
   background: linear-gradient(90deg, transparent, rgba(183, 156, 255, 0.6), transparent);
+}
+
+/* =========================================================
+   Toast notifications (draft saved, copied, errors)
+   ========================================================= */
+.toast-container {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 10000;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  pointer-events: none;
+}
+.toast {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  backdrop-filter: blur(12px);
+  box-shadow: var(--shadow);
+  font-size: 0.85rem;
+  line-height: 1.4;
+  min-width: 220px;
+  max-width: 360px;
+  transform: translateX(120%) translateY(0);
+  opacity: 0;
+  animation: toastIn .35s var(--ease) forwards;
+}
+.toast.toast--hide {
+  animation: toastOut .25s var(--ease) forwards;
+}
+.toast__icon {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.toast--success { border-color: rgba(159, 224, 182, .4); }
+.toast--success .toast__icon { color: var(--ok); }
+.toast--warning { border-color: rgba(255, 200, 100, .4); }
+.toast--warning .toast__icon { color: #ffc864; }
+.toast--error { border-color: rgba(255, 143, 143, .4); }
+.toast--error .toast__icon { color: var(--danger); }
+.toast--info { border-color: rgba(183, 156, 255, .4); }
+.toast--info .toast__icon { color: var(--gold); }
+.toast__text { flex: 1; }
+.toast__close {
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  border: none;
+  background: transparent;
+  color: var(--muted-2);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  transition: color .2s, background .2s;
+}
+.toast__close:hover { color: var(--text); background: rgba(255,255,255,.06); }
+
+@keyframes toastIn {
+  from { transform: translateX(120%) translateY(0); opacity: 0; }
+  to { transform: translateX(0) translateY(0); opacity: 1; }
+}
+@keyframes toastOut {
+  from { transform: translateX(0) translateY(0); opacity: 1; }
+  to { transform: translateX(120%) translateY(0); opacity: 0; }
+}
+
+/* Mobile: stack from bottom center */
+@media (max-width: 480px) {
+  .toast-container {
+    left: 16px;
+    right: 16px;
+    bottom: 16px;
+    align-items: stretch;
+  }
+  .toast { min-width: 0; max-width: none; }
 }
 
 ::selection { background: rgba(183, 156, 255, 0.35); color: #fff; }

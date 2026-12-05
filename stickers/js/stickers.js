@@ -172,12 +172,22 @@
       if (animated) return;
       animated = true;
       img.src = file;
+      img.onerror = function () {
+        if (window.showToast) window.showToast('⚠ Не удалось загрузить анимацию', 'warning');
+        animated = false;
+        img.src = previewUrl(file);
+      };
     }
 
     function stop() {
       if (!animated) return;
       animated = false;
       img.src = previewUrl(file);
+      img.onerror = function () {
+        if (window.showToast) window.showToast('⚠ Не удалось загрузить превью', 'warning');
+        img.alt = 'Ошибка загрузки';
+        img.style.filter = 'grayscale(1) opacity(0.5)';
+      };
     }
 
     // Всегда добавляем кнопку воспроизведения
@@ -244,6 +254,11 @@
       img.height = 192;
       img.loading = 'lazy';
       img.decoding = 'async';
+      img.onerror = function () {
+        if (window.showToast) window.showToast('⚠ Не удалось загрузить превью: ' + item.n, 'warning');
+        img.alt = 'Ошибка загрузки';
+        img.style.filter = 'grayscale(1) opacity(0.5)';
+      };
       var badge = bindPreview(img, item.f);
       frame.appendChild(img);
 
@@ -432,6 +447,14 @@
     updateCount();
   }
 
+  function highlightName(name, query) {
+    if (!query) return name;
+    var q = query.trim().toLowerCase();
+    if (!q) return name;
+    var re = new RegExp('(' + q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'gi');
+    return name.replace(re, '<mark>$1</mark>');
+  }
+
   function applyFilter() {
     var box = grid();
     if (!box || !pickState.rendered) return;
@@ -451,6 +474,12 @@
                (!only || picked[el.dataset.key]);
       el.hidden = !ok;
       if (ok) visible++;
+
+      // Update highlighted name
+      var nameEl = el.querySelector('.pick__name');
+      if (nameEl) {
+        nameEl.innerHTML = highlightName(el.dataset.name || '', pickState.query || '');
+      }
     });
 
     var empty = $('#picker-empty');
@@ -484,9 +513,23 @@
 
     var search = $('#picker-search');
     if (search) {
+      // Sync search with URL for sharing
+      var urlSearch = new URLSearchParams(window.location.search).get('search');
+      if (urlSearch) {
+        search.value = urlSearch;
+        pickState.query = urlSearch;
+      }
       search.addEventListener('input', function () {
         pickState.query = search.value;
         applyFilter();
+        // Update URL without reload
+        var url = new URL(window.location.href);
+        if (search.value.trim()) {
+          url.searchParams.set('search', search.value.trim());
+        } else {
+          url.searchParams.delete('search');
+        }
+        window.history.replaceState({}, '', url);
       });
     }
     var all = $('#picker-select-all');
@@ -653,8 +696,11 @@
       field.classList.toggle('is-invalid', !!message);
       if (message) field.focus();
     }
+    if (message && window.showToast) window.showToast(message, 'error');
   }
 
+  var stickerDraftToastTimer = 0;
+  var stickerDraftSavedAt = 0;
   function saveFormDebounced() {
     if (saveTimer) clearTimeout(saveTimer);
     saveTimer = setTimeout(saveForm, SAVE_DEBOUNCE_MS);
@@ -665,7 +711,16 @@
     if (!form) return;
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(collectForm()));
-    } catch (e) {}
+      stickerDraftSavedAt = Date.now();
+      clearTimeout(stickerDraftToastTimer);
+      stickerDraftToastTimer = setTimeout(function () {
+        if (window.showToast && Date.now() - stickerDraftSavedAt < 1000) {
+          window.showToast('💾 Черновик сохранён', 'success', 2000);
+        }
+      }, 500);
+    } catch (e) {
+      if (window.showToast) window.showToast('⚠ Не удалось сохранить черновик', 'error');
+    }
   }
 
   function collectForm() {
@@ -942,6 +997,7 @@
       resultBox.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' });
     }
     saveLastOrder();
+    if (window.showToast) window.showToast('✓ Заявка на стикеры готова — скопируйте текст', 'success');
   }
 
   (function initOrderButtons() {
@@ -973,6 +1029,7 @@
         function done() {
           copy.textContent = 'Скопировано';
           setTimeout(function () { copy.textContent = 'Скопировать текст'; }, 1800);
+          if (window.showToast) window.showToast('✓ Текст скопирован в буфер обмена', 'success');
         }
         if (navigator.clipboard && window.isSecureContext) {
           navigator.clipboard.writeText(text).then(done).catch(function () { fallbackCopy(text, done); });
@@ -1065,6 +1122,7 @@
     } catch (e) {
       var btn = $('#sticker-copy');
       if (btn) btn.textContent = 'Не удалось скопировать';
+      if (window.showToast) window.showToast('⚠ Не удалось скопировать — попробуйте вручную', 'error');
     }
     document.body.removeChild(ta);
   }

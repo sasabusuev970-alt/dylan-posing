@@ -13,17 +13,50 @@
   var reduced = false;
   try { reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
 
-  var toastEl = $('#toast');
-  var toastTimer = 0;
-  function toast(message) {
-    if (!toastEl) return;
-    toastEl.textContent = message;
-    toastEl.classList.add('is-visible');
-    window.clearTimeout(toastTimer);
-    toastTimer = window.setTimeout(function () {
-      toastEl.classList.remove('is-visible');
-    }, 2600);
-  }
+  /* ---------- Toast notifications ---------- */
+  (function initToast() {
+    var container = document.createElement('div');
+    container.className = 'toast-container';
+    container.id = 'toast-container';
+    document.body.appendChild(container);
+
+    window.showToast = function (message, type, timeout) {
+      type = type || 'info'; // 'success' | 'warning' | 'error' | 'info'
+      timeout = timeout || (type === 'error' ? 5000 : 3000);
+
+      var toast = document.createElement('div');
+      toast.className = 'toast toast--' + type;
+      toast.setAttribute('role', 'status');
+      toast.setAttribute('aria-live', 'polite');
+
+      var icons = {
+        success: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>',
+        warning: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>',
+        error: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg>',
+        info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>'
+      };
+
+      toast.innerHTML =
+        '<span class="toast__icon" aria-hidden="true">' + icons[type] + '</span>' +
+        '<span class="toast__text">' + message + '</span>' +
+        '<button type="button" class="toast__close" aria-label="Закрыть"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>';
+
+      var closeBtn = toast.querySelector('.toast__close');
+      closeBtn.addEventListener('click', function () { hide(toast); });
+
+      container.appendChild(toast);
+      // Force reflow for animation
+      toast.offsetHeight;
+
+      var timer = window.setTimeout(function () { hide(toast); }, timeout);
+
+      function hide(el) {
+        window.clearTimeout(timer);
+        el.classList.add('toast--hide');
+        el.addEventListener('animationend', function () { el.remove(); }, { once: true });
+      }
+    };
+  })();
 
   /* ---------- Year ---------- */
   var yearEl = $('#year');
@@ -437,11 +470,16 @@
     // Full-area drag on overlay
     if (drag) {
       var dragging = false;
+      var dragMethod = 'drag'; // 'drag' | 'keys' | 'click'
       function clientX(e) { return e.touches ? e.touches[0].clientX : e.clientX; }
       function start(e) {
         dragging = true;
+        dragMethod = 'drag';
+        drag.classList.add('is-dragging');
         drag.setPointerCapture ? drag.setPointerCapture(e.pointerId) : null;
         document.body.style.userSelect = 'none';
+        // Analytics
+        if (window.ym) ym(114217298, 'reachGoal', 'texture_slider_drag_start');
       }
       function move(e) {
         if (!dragging) return;
@@ -452,7 +490,9 @@
       }
       function end() {
         dragging = false;
+        drag.classList.remove('is-dragging');
         document.body.style.userSelect = '';
+        if (window.ym) ym(114217298, 'reachGoal', 'texture_slider_used', { method: dragMethod, value: range.value });
       }
       drag.addEventListener('pointerdown', start);
       drag.addEventListener('pointermove', move);
@@ -463,10 +503,17 @@
       drag.addEventListener('keydown', function (e) {
         var step = e.shiftKey ? 10 : 1;
         var v = parseInt(range.value, 10);
-        if (e.key === 'ArrowLeft') apply(v - step, false);
-        else if (e.key === 'ArrowRight') apply(v + step, false);
+        if (e.key === 'ArrowLeft') { dragMethod = 'keys'; apply(v - step, false); }
+        else if (e.key === 'ArrowRight') { dragMethod = 'keys'; apply(v + step, false); }
         else return;
         e.preventDefault();
+      });
+      // Click on track (range input) - also track
+      range.addEventListener('input', function () {
+        if (!dragging) {
+          dragMethod = 'click';
+          if (window.ym) ym(114217298, 'reachGoal', 'texture_slider_used', { method: dragMethod, value: range.value });
+        }
       });
     }
 
@@ -614,10 +661,24 @@
         wishes: wishes ? wishes.value : ''
       };
     }
+    var draftToastTimer = 0;
+    var draftSavedAt = 0;
     function saveDraft() {
       window.clearTimeout(saveTimer);
       saveTimer = window.setTimeout(function () {
-        try { localStorage.setItem(DRAFT_KEY, JSON.stringify(collect())); } catch (e) {}
+        try {
+          localStorage.setItem(DRAFT_KEY, JSON.stringify(collect()));
+          draftSavedAt = Date.now();
+          // Show "saved" toast (debounced - only if 2s since last toast)
+          window.clearTimeout(draftToastTimer);
+          draftToastTimer = window.setTimeout(function () {
+            if (window.showToast && Date.now() - draftSavedAt < 1000) {
+              window.showToast('💾 Черновик сохранён', 'success', 2000);
+            }
+          }, 500);
+        } catch (e) {
+          if (window.showToast) window.showToast('⚠ Не удалось сохранить черновик', 'error');
+        }
       }, 320);
     }
     function restoreDraft() {
@@ -662,6 +723,7 @@
       if (first && first.scrollIntoView) {
         first.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' });
       }
+      if (window.showToast) window.showToast(message, 'error');
     }
     function hideError() {
       if (errorEl) { errorEl.hidden = true; errorEl.textContent = ''; }
@@ -842,7 +904,7 @@
         localStorage.removeItem(DRAFT_KEY);
       } catch (e) {}
       if (repeatBtn) repeatBtn.hidden = true;
-      toast('Заявка готова — скопируйте текст');
+      if (window.showToast) window.showToast('✓ Заявка готова — скопируйте текст', 'success');
     }
 
     function copy(text, button) {
@@ -852,7 +914,11 @@
           button.textContent = 'Скопировано ✓';
           window.setTimeout(function () { button.textContent = original; }, 2200);
         }
-        toast('Текст скопирован');
+        if (window.showToast) window.showToast('✓ Текст скопирован в буфер обмена', 'success');
+        // Offer to open TikTok
+        if (window.showToast && navigator.share) {
+          // Web Share API available - could add share action
+        }
       }
       if (navigator.clipboard && window.isSecureContext) {
         navigator.clipboard.writeText(text).then(done).catch(fallback);
