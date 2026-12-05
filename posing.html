@@ -348,7 +348,7 @@
           <span class="texture__tag texture__tag--left">Металл</span>
           <span class="texture__tag texture__tag--right">Неметалл</span>
           <input type="range" min="0" max="100" value="50" step="1" class="texture__range" id="texture-range" aria-label="Сравнение металлического и матового тела">
-          <div class="texture__drag" id="texture-drag" aria-hidden="true"></div>
+          <div class="texture__drag" id="texture-drag" role="slider" aria-label="Сравнение текстур: металл и неметалл" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" aria-orientation="horizontal" tabindex="0"></div>
         </div>
 
         <div class="texture__meta">
@@ -724,7 +724,7 @@
           <p class="form-note">Данные сохраняются в браузере и не отправляются на сервер. Заказ отправляется только в TikTok.</p>
         </form>
 
-        <aside class="summary" aria-label="Стоимость заказа">
+        <aside class="summary" aria-label="Стоимость заказа" aria-live="polite" aria-atomic="true">
           <div class="summary__inner">
             <p class="summary__label">Примерная стоимость</p>
             <div class="summary__total"><span id="total_price">100</span> <small id="currency_label">₽</small></div>
