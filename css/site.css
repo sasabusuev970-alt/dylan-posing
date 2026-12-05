@@ -2521,4 +2521,65 @@ body::after {
   .toast { min-width: 0; max-width: none; }
 }
 
+/* =========================================================
+   PWA: install button, push toggle
+   ========================================================= */
+.pwa-install-btn {
+  position: fixed;
+  bottom: 90px;
+  left: 24px;
+  z-index: 1000;
+  box-shadow: var(--shadow);
+  border-radius: 999px;
+  padding: 10px 16px;
+  font-size: 0.8rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  animation: slideUp 0.4s var(--ease);
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (max-width: 480px) {
+  .pwa-install-btn {
+    left: 16px;
+    right: 16px;
+    bottom: 80px;
+    justify-content: center;
+  }
+}
+
+.header-actions .btn--ghost#push-toggle,
+.topbar__actions .btn--ghost#push-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: 50%;
+  transition: background 0.2s, transform 0.15s;
+}
+
+.header-actions .btn--ghost#push-toggle:hover,
+.topbar__actions .btn--ghost#push-toggle:hover {
+  background: rgba(183, 156, 255, 0.15);
+  transform: scale(1.05);
+}
+
+.header-actions .btn--ghost#push-toggle:active,
+.topbar__actions .btn--ghost#push-toggle:active {
+  transform: scale(0.95);
+}
+
+.header-actions .btn--ghost#push-toggle[aria-pressed="true"],
+.topbar__actions .btn--ghost#push-toggle[aria-pressed="true"] {
+  background: rgba(183, 156, 255, 0.2);
+  color: var(--gold);
+}
+
 ::selection { background: rgba(183, 156, 255, 0.35); color: #fff; }

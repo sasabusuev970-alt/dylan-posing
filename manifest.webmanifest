@@ -30,5 +30,38 @@
       "type": "image/png",
       "purpose": "any"
     }
+  ],
+  "screenshots": [
+    {
+      "src": "og-cover.jpg",
+      "sizes": "1280x720",
+      "type": "image/jpeg",
+      "form_factor": "wide",
+      "label": "Главная — позинг и стикеры"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Заказать позинг",
+      "short_name": "Позинг",
+      "description": "Создать заявку на позинг/аватарку",
+      "url": "./posing.html",
+      "icons": [{ "src": "icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Заказать стикеры",
+      "short_name": "Стикеры",
+      "description": "Собрать пак стикеров под ключ",
+      "url": "./stickers/",
+      "icons": [{ "src": "icon-192.png", "sizes": "192x192" }]
+    }
+  ],
+  "prefer_related_applications": false,
+  "related_applications": [],
+  "protocol_handlers": [
+    {
+      "protocol": "web+dylanposing",
+      "url": "./?order=%s"
+    }
   ]
 }
