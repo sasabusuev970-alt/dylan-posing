@@ -654,8 +654,19 @@
       chip.addEventListener('click', function () {
         var target = document.getElementById(chip.getAttribute('data-fill'));
         if (!target) return;
-        target.value = chip.getAttribute('data-value') || '';
+        var value = chip.getAttribute('data-value') || '';
+        target.value = value;
         target.classList.remove('is-invalid');
+        // Если выбрано "На ваше усмотрение" — блокируем поле
+        if (value === 'На ваше усмотрение') {
+          target.setAttribute('readonly', 'readonly');
+          target.dataset.autoFilled = 'true';
+          target.style.opacity = '0.6';
+        } else {
+          target.removeAttribute('readonly');
+          target.dataset.autoFilled = 'false';
+          target.style.opacity = '';
+        }
         updateCounters();
         saveDraft();
         target.focus();
@@ -744,9 +755,13 @@
       var extra = wishes ? wishes.value.trim() : '';
 
       if (!nick) return showError('Укажите ник или ссылку на профиль Roblox.', nickname);
-      if (!bg) return showError('Опишите идею фона — или нажмите «На ваше усмотрение».', bgDesc);
-      if (!pose) return showError('Опишите идею позы — или нажмите «На ваше усмотрение».', poseDesc);
-      if (propsCount > 0 && !props) return showError('Укажите, какие предметы в руках.', propsField);
+      // Поля с "На ваше усмотрение" считаются заполненными
+      var bgAuto = bgDesc && bgDesc.dataset.autoFilled === 'true';
+      var poseAuto = poseDesc && poseDesc.dataset.autoFilled === 'true';
+      var propsAuto = propsField && propsField.dataset.autoFilled === 'true';
+      if (!bg && !bgAuto) return showError('Опишите идею фона — или нажмите «На ваше усмотрение».', bgDesc);
+      if (!pose && !poseAuto) return showError('Опишите идею позы — или нажмите «На ваше усмотрение».', poseDesc);
+      if (propsCount > 0 && !props && !propsAuto) return showError('Укажите, какие предметы в руках.', propsField);
 
       var isRobux = currency() === 'robux';
       var total = toCurrency(totalRub());

@@ -167,12 +167,7 @@
       img.src = previewUrl(file);
     }
 
-    if (canHover) {
-      img.addEventListener('pointerenter', play);
-      img.addEventListener('pointerleave', stop);
-      return null;
-    }
-
+    // Всегда добавляем кнопку воспроизведения
     var badge = document.createElement('span');
     badge.className = 'pick__play';
     badge.setAttribute('role', 'button');
@@ -191,6 +186,12 @@
     badge.addEventListener('keydown', function (e) {
       if (e.key === 'Enter' || e.key === ' ') toggle(e);
     });
+
+    // На десктопе также включаем анимацию при наведении
+    if (canHover) {
+      img.addEventListener('mouseenter', play);
+      img.addEventListener('mouseleave', stop);
+    }
 
     return badge;
   }
@@ -566,6 +567,30 @@
 
     $$('.chip[data-count]').forEach(function (chip) {
       chip.addEventListener('click', function () { setCount(chip.dataset.count); });
+    });
+
+    // Quick fill chips for textareas (data-fill)
+    $$('.chip[data-fill]', $('#sticker-form')).forEach(function (chip) {
+      chip.addEventListener('click', function () {
+        var targetId = chip.getAttribute('data-target') || chip.getAttribute('data-fill');
+        var target = document.getElementById(targetId);
+        if (!target) return;
+        var value = chip.getAttribute('data-fill') || '';
+        target.value = value;
+        target.classList.remove('is-invalid');
+        // Если выбрано "На ваше усмотрение" — блокируем поле
+        if (value === 'На ваше усмотрение') {
+          target.setAttribute('readonly', 'readonly');
+          target.dataset.autoFilled = 'true';
+          target.style.opacity = '0.6';
+        } else {
+          target.removeAttribute('readonly');
+          target.dataset.autoFilled = 'false';
+          target.style.opacity = '';
+        }
+        saveFormDebounced();
+        target.focus();
+      });
     });
 
     var out = $('#s_count-output');

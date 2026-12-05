@@ -1,4 +1,4 @@
-﻿/* =========================================================
+/* =========================================================
    Dylan.Posing — страница стикеров
    ========================================================= */
 
@@ -33,7 +33,7 @@
   width: 80%;
   aspect-ratio: 1;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(0, 191, 255, 0.45), rgba(42, 141, 156, 0.18) 55%, transparent 72%);
+  background: radial-gradient(circle, var(--accent-glow), rgba(75, 47, 133, 0.18) 55%, transparent 72%);
   filter: blur(42px);
 }
 
@@ -43,7 +43,7 @@
 .shero__main img {
   width: min(100%, 380px);
   height: auto;
-  filter: drop-shadow(0 22px 48px rgba(0, 0, 0, 0.6)) drop-shadow(0 0 30px rgba(0, 191, 255, 0.28));
+  filter: drop-shadow(0 22px 48px rgba(0, 0, 0, 0.6)) drop-shadow(0 0 30px rgba(183, 156, 255, 0.28));
   animation: sheroFloat 7s ease-in-out infinite;
 }
 
@@ -103,7 +103,7 @@
   cursor: pointer;
 }
 
-.lib__toggle:hover { background: rgba(0, 191, 255, 0.07); }
+.lib__toggle:hover { background: rgba(183, 156, 255, 0.07); }
 
 .lib__toggle-label {
   font-family: var(--font-head);
@@ -137,7 +137,7 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
-  scrollbar-color: rgba(0, 191, 255, 0.45) transparent;
+  scrollbar-color: var(--accent-glow) transparent;
 }
 
 .lib__body[hidden] { display: none; }
@@ -146,7 +146,7 @@
 
 .lib__body::-webkit-scrollbar-thumb {
   border-radius: 999px;
-  background: rgba(0, 191, 255, 0.45);
+  background: var(--accent-glow);
 }
 
 .lib__body::-webkit-scrollbar-track { background: transparent; }
@@ -188,7 +188,7 @@
 
 .lib__search:focus-within {
   border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgba(0, 191, 255, 0.12);
+  box-shadow: 0 0 0 3px var(--accent-glow);
 }
 
 .lib__search svg { width: 16px; height: 16px; flex: none; color: var(--muted); }
@@ -202,7 +202,7 @@
   font-size: 0.88rem;
 }
 
-.lib__search input::placeholder { color: #516a7a; }
+.lib__search input::placeholder { color: var(--muted); }
 
 .lib__actions {
   display: flex;
@@ -240,8 +240,8 @@
 }
 
 .preset-btn:hover {
-  border-color: rgba(0, 191, 255, 0.5);
-  background: rgba(0, 191, 255, 0.09);
+  border-color: rgba(183, 156, 255, 0.5);
+  background: rgba(183, 156, 255, 0.09);
   color: var(--text);
 }
 
@@ -260,7 +260,7 @@
 
 .lib__chips .chip.is-active {
   border-color: var(--accent);
-  background: rgba(0, 191, 255, 0.16);
+  background: rgba(183, 156, 255, 0.16);
   color: var(--text);
 }
 
@@ -309,8 +309,8 @@
 }
 
 .pick:hover {
-  border-color: rgba(0, 191, 255, 0.42);
-  background: rgba(0, 191, 255, 0.07);
+  border-color: rgba(183, 156, 255, 0.42);
+  background: rgba(183, 156, 255, 0.07);
   transform: translateY(-2px);
 }
 
@@ -358,8 +358,8 @@
 
 .pick.is-selected {
   border-color: var(--accent);
-  background: rgba(0, 191, 255, 0.12);
-  box-shadow: 0 0 26px -10px rgba(0, 191, 255, 0.85);
+  background: rgba(183, 156, 255, 0.12);
+  box-shadow: 0 0 26px -10px rgba(183, 156, 255, 0.85);
 }
 
 .pick.is-selected .pick__check {
@@ -469,12 +469,12 @@
   transform: rotate(42deg);
 }
 
-.check-row label:hover { color: var(--text); border-color: rgba(0, 191, 255, 0.45); }
+.check-row label:hover { color: var(--text); border-color: var(--accent-glow); }
 
 .check-row label:has(input:checked) {
   color: var(--text);
-  border-color: rgba(0, 191, 255, 0.55);
-  background: rgba(0, 191, 255, 0.09);
+  border-color: rgba(183, 156, 255, 0.55);
+  background: rgba(183, 156, 255, 0.09);
 }
 
 /* ---------- Адаптив ---------- */
