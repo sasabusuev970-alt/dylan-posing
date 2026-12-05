@@ -1,5 +1,4 @@
 User-agent: *
 Allow: /
-Disallow: /_preview.html
 
 Sitemap: https://dylan-posing.online/sitemap.xml

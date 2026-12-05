@@ -1,20 +1,20 @@
-﻿/* Dylan.Posing — service worker (новогодняя версия) */
-var VERSION = 'dylan-ny-v2';
+/* Dylan.Posing — service worker (2026 editorial version) */
+var VERSION = 'dylan-gold-v3';
 var SHELL = [
   './',
   './index.html',
   './posing.html',
   './stickers/',
   './stickers/index.html',
-  './css/home.css',
+  './css/site.css',
   './css/style.css',
-  './css/newyear.css',
+  './css/theme.css',
   './stickers/css/stickers.css',
-  './js/main.js',
-  './js/gallery.js',
+  './js/site.js',
   './js/ticker.js',
-  './js/newyear.js',
   './stickers/js/stickers.js',
+  './stickers/picker-data.js',
+  './stickers/picker-tags.js',
   './manifest.webmanifest',
   './favicon.ico',
   './favicon-192.png',

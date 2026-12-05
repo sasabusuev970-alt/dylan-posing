@@ -1,15 +1,15 @@
 {
-  "name": "Dylan.Posing — новогодний позинг и стикеры",
+  "name": "Dylan.Posing — позинг и стикеры для Roblox",
   "short_name": "Dylan.Posing",
-  "description": "Новогодний позинг, аватарки и стикеры для Roblox на заказ.",
+  "description": "Индивидуальный позинг, аватарки и стикеры для Roblox на заказ.",
   "lang": "ru",
   "dir": "ltr",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "background_color": "#050a12",
-  "theme_color": "#00bfff",
+  "background_color": "#07080c",
+  "theme_color": "#07080c",
   "categories": ["art", "shopping", "design"],
   "icons": [
     {
