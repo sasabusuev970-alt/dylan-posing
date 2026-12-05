@@ -1,5 +1,5 @@
-/* Dylan.Posing — service worker (2026 editorial version) */
-var VERSION = 'dylan-gold-v3';
+/* Dylan.Posing — service worker (2026 violet gothic version) */
+var VERSION = 'dylan-violet-v1';
 var SHELL = [
   './',
   './index.html',

@@ -9,7 +9,7 @@
   var reduced = false;
   try { reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
 
-  var STICKER_PRICE = 3; // ₽ за стикер; 1 ₽ = 1 R$
+  var STICKER_PRICE = 5; // ₽ за стикер; 1 ₽ = 1 R$
 
   /* ---------- Год ---------- */
   var yearEl = $('#year');

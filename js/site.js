@@ -411,7 +411,7 @@
     if (!stage || !range) return;
 
     var captions = {
-      metal: 'Блестящая поверхность отражает свет и окружение — кадр выглядит контрастнее.',
+      metal: 'Блестящая поверхность отражает свет и окружение — образ выглядит контрастнее.',
       nonmetal: 'Матовое тело выглядит мягче и ближе к обычной коже или ткани. Металл даёт блики и глубину.'
     };
 
@@ -458,8 +458,8 @@
     if (!form) return;
 
     var PERSON_STEP = 10;
-    var SOLO_PRICE = 50;
-    var PROPS_PRICE = 3;
+    var SOLO_PRICE = 100;
+    var PROPS_PRICE = 5;
     var PROPS_PER_PERSON = 2;
     var ROBUX_RATE = 1;
     var DRAFT_KEY = 'dylan-order-draft-v2';
@@ -770,7 +770,7 @@
       if (isRobux) text += 'Способ оплаты: Robux — прямой перевод через Roblox Plus\n';
       text += '\nУсловия оплаты (50/50):\n';
       text += '1. Предоплата: ' + prepay + ' ' + label + '\n';
-      text += '2. Остаток: ' + postpay + ' ' + label + ' — после показа скетча в низком качестве.';
+      text += '2. Остаток: ' + postpay + ' ' + label + ' — после показа черновика в низком качестве.';
 
       if (resultText) resultText.textContent = text;
       if (resultBox) {
