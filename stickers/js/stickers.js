@@ -578,15 +578,16 @@
         var value = chip.getAttribute('data-fill') || '';
         target.value = value;
         target.classList.remove('is-invalid');
-        // Если выбрано "На ваше усмотрение" — блокируем поле
+        // Если выбрано "На ваше усмотрение" — скрываем поле
+        var wrapper = target.closest('.field');
         if (value === 'На ваше усмотрение') {
           target.setAttribute('readonly', 'readonly');
           target.dataset.autoFilled = 'true';
-          target.style.opacity = '0.6';
+          if (wrapper) wrapper.style.display = 'none';
         } else {
           target.removeAttribute('readonly');
           target.dataset.autoFilled = 'false';
-          target.style.opacity = '';
+          if (wrapper) wrapper.style.display = '';
         }
         saveFormDebounced();
         target.focus();
